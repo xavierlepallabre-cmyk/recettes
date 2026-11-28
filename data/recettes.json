@@ -1664,7 +1664,8 @@
       "Saler et poivrer.",
       "Mettre au four pendant 1 h 30."
     ],
-    "notes": "Pour 3 personnes sur deux repas."
+    "notes": "Pour 3 personnes sur deux repas.",
+    "lendemain": true
   },
   {
     "id": "roti-porc",
@@ -1744,7 +1745,8 @@
       "Saler et poivrer.",
       "Mettre au four pendant 1 h 30."
     ],
-    "notes": "Pour 3 personnes sur deux repas."
+    "notes": "Pour 3 personnes sur deux repas.",
+    "lendemain": true
   },
   {
     "id": "raclette",

@@ -163,6 +163,10 @@ input.recherche:focus { border-color: var(--accent); outline: none; }
 .interrupteur.actif .int-bouton { background: var(--vert); }
 .interrupteur.actif .int-bouton::after { left: 28px; }
 
+.case-a-cocher { display: flex; gap: .8rem; align-items: flex-start; margin: 0 0 1.2rem; cursor: pointer; }
+.case-a-cocher input { width: 26px; height: 26px; accent-color: var(--accent); flex-shrink: 0; margin-top: .1rem; }
+.case-a-cocher .aide { display: block; margin: 0; }
+
 /* ----- Liste de courses ----- */
 .rayon { margin-bottom: 1.3rem; }
 .rayon h3 { font-size: 1.1rem; color: var(--accent-fonce); border-bottom: 2px solid var(--accent-clair); padding-bottom: .3rem; margin-bottom: .3rem; }

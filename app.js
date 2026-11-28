@@ -292,7 +292,25 @@ function ajouterPlat(cle, r, portions) {
   if (plats.some(p => p.id === r.id)) return false;
   const pour = portions || plats[0]?.portions || convives(cle);   // même nombre de convives que les autres plats
   etat.planning.repas[cle] = rangerPlats([...plats, { id: r.id, portions: pour }]);
+  ajouterRestes(cle, r);
   return true;
+}
+/* Plats qui se finissent le lendemain soir (poulet rôti…) : les restes sont ajoutés au menu.
+   Ils comptent dans les quantités achetées, puisque c'est le même plat. */
+function lendemainSoir(cle) { const ij = Number(cle.split('-')[0]); return ij < JOURS.length - 1 ? `${ij + 1}-Soir` : null; }
+function ajouterRestes(cle, r) {
+  ajouterRestes.dernier = null;
+  if (!r.lendemain) return;
+  const suite = lendemainSoir(cle);
+  if (!suite) { ajouterRestes.dernier = 'fin'; return; }
+  const plats = platsDe(suite);
+  if (plats.some(p => p.id === r.id)) return;
+  etat.planning.repas[suite] = rangerPlats([...plats, { id: r.id, portions: convives(suite), restes: true }]);
+  ajouterRestes.dernier = suite;
+}
+function messageRestes() {
+  if (ajouterRestes.dernier === 'fin') return ' Le vendredi est le dernier jour du menu : pensez aux restes le samedi.';
+  return ajouterRestes.dernier ? ` ♻️ Restes prévus ${nomRepas(ajouterRestes.dernier)}.` : '';
 }
 function nomRepas(cle) { const [ij, rp] = cle.split('-'); return `${JOURS[ij]} ${rp.toLowerCase()}`; }
 
@@ -442,7 +460,7 @@ function vueSemaine() {
         const r = recette(p.id);
         if (!r) return '';
         return `<button class="case pleine" data-action="plat" data-cle="${cle}" data-n="${n}">${r.photo ? imgRecette(r, '') : `<div class="mini-vide">${EMOJI[r.categorie] || '🍽️'}</div>`}
-            <span><span class="case-titre">${echap(r.titre)}</span><span class="case-pour">pour ${p.portions} personne${p.portions > 1 ? 's' : ''}</span></span></button>`;
+            <span><span class="case-titre">${p.restes ? '♻️ Restes : ' : ''}${echap(r.titre)}</span><span class="case-pour">pour ${p.portions} personne${p.portions > 1 ? 's' : ''}</span></span></button>`;
       }).join('');
       grille += `<div class="creneau"><div class="semaine-mobile-repas">${rp === 'Midi' ? '☀️ Midi' : '🌙 Soir'}</div>${cases}` +
         (plats.length
@@ -615,6 +633,9 @@ function vueEdition(id) {
       <div class="champ"><label for="f-notes">Astuce (facultatif)</label>
         <textarea id="f-notes" rows="3" style="min-height:4rem">${echap(b.notes || '')}</textarea></div>
 
+      <label class="case-a-cocher"><input type="checkbox" id="f-lendemain" ${b.lendemain ? 'checked' : ''}>
+        <span><strong>♻️ Se finit le lendemain soir</strong><span class="aide">Les restes sont ajoutés tout seuls au menu du lendemain soir.</span></span></label>
+
       <div class="rangee-btn">
         <button type="submit" class="btn principal grand">💾 Enregistrer la recette</button>
         <a class="btn grand discret" href="${id ? '#/recette/' + encodeURIComponent(id) : '#/recettes'}">Annuler</a>
@@ -645,6 +666,7 @@ function lireFormulaire() {
   }));
   b.etapes = $('#f-etapes').value.split('\n').map(s => s.replace(/^\s*\d+[.)-]\s*/, '').trim()).filter(Boolean);
   b.notes = $('#f-notes').value.trim();
+  b.lendemain = $('#f-lendemain').checked;
 }
 
 async function reduirePhoto(fichier) {
@@ -674,7 +696,7 @@ async function enregistrerRecette() {
       etat.photosTemp[chemin] = b._photoNouvelle;
       b.photo = chemin;
     }
-    const propre = { id: b.id, titre: b.titre, categorie: b.categorie, portions: b.portions, tempsPrep: b.tempsPrep || null, tempsCuisson: b.tempsCuisson || null, photo: b.photo || '', ingredients: b.ingredients, etapes: b.etapes, notes: b.notes };
+    const propre = { id: b.id, titre: b.titre, categorie: b.categorie, portions: b.portions, tempsPrep: b.tempsPrep || null, tempsCuisson: b.tempsCuisson || null, photo: b.photo || '', ingredients: b.ingredients, etapes: b.etapes, notes: b.notes, lendemain: !!b.lendemain };
     attente(true, 'Enregistrement de la recette…');
     await modifierRecettesGh(liste => {
       const i = liste.findIndex(r => r.id === propre.id);
@@ -773,7 +795,8 @@ function ouvrirPlat(cle, n) {
   if (!p) return ouvrirChoixPlat(cle);
   const r = recette(p.id);
   ouvrirModale(`<h2>${nomRepas(cle)}</h2>
-    <p style="font-size:1.3rem;font-family:Georgia,serif;font-weight:bold">${echap(r ? r.titre : 'Recette supprimée')}</p>
+    <p style="font-size:1.3rem;font-family:Georgia,serif;font-weight:bold">${p.restes ? '♻️ Restes : ' : ''}${echap(r ? r.titre : 'Recette supprimée')}</p>
+    ${p.restes ? '<p class="aide">Ce sont les restes de la veille : ils sont déjà comptés dans les quantités achetées.</p>' : ''}
     <div class="portions" style="margin-bottom:1rem">
       <button data-action="portions-case" data-cle="${cle}" data-n="${n}" data-delta="-1" aria-label="Une personne de moins">−</button>
       <span class="nb">${p.portions}</span>
@@ -823,7 +846,7 @@ document.addEventListener('click', async e => {
       const r = recette(el.dataset.id);
       ajouterPlat(el.dataset.cle, r, etat.portionsVues?.[r.id]);
       sauverPlanning(); fermerModale();
-      toast(`📅 Ajouté au menu : ${nomRepas(el.dataset.cle)}`); break;
+      toast(`📅 Ajouté au menu : ${nomRepas(el.dataset.cle)}.${messageRestes()}`, 4000); break;
     }
     case 'plat': ouvrirPlat(el.dataset.cle, Number(el.dataset.n)); break;
     case 'ajouter-plat': fermerModale(); ouvrirChoixPlat(el.dataset.cle); break;
@@ -836,11 +859,19 @@ document.addEventListener('click', async e => {
         plats[n] = { id: r.id, portions: ancien?.portions || convives(cle) };
         etat.planning.repas[cle] = rangerPlats(plats);
       } else if (!ajouterPlat(cle, r)) { toast('Ce plat est déjà prévu à ce repas.'); break; }
+      else if (messageRestes()) toast(messageRestes().trim(), 4000);
       sauverPlanning(); fermerModale(); redessinerEnGardantPosition(); break;
     }
     case 'retirer-plat': {
-      const cle = el.dataset.cle, plats = platsDe(cle).filter((_, i) => i !== Number(el.dataset.n));
+      const cle = el.dataset.cle, retire = platsDe(cle)[Number(el.dataset.n)];
+      const plats = platsDe(cle).filter((_, i) => i !== Number(el.dataset.n));
       if (plats.length) etat.planning.repas[cle] = plats; else delete etat.planning.repas[cle];
+      // enlever le plat enlève aussi ses restes du lendemain
+      const suite = lendemainSoir(cle);
+      if (retire && !retire.restes && suite) {
+        const reste = platsDe(suite).filter(p => !(p.id === retire.id && p.restes));
+        if (reste.length) etat.planning.repas[suite] = reste; else delete etat.planning.repas[suite];
+      }
       sauverPlanning(); fermerModale(); redessinerEnGardantPosition(); break;
     }
     case 'portions-case': {
