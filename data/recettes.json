@@ -1745,5 +1745,60 @@
       "Mettre au four pendant 1 h 30."
     ],
     "notes": "Pour 3 personnes sur deux repas."
+  },
+  {
+    "id": "raclette",
+    "titre": "Raclette",
+    "categorie": "Plat",
+    "portions": 3,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "ingredients": [
+      {
+        "q": 600,
+        "u": "g",
+        "nom": "fromage à raclette",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 1,
+        "u": "kg",
+        "nom": "pommes de terre",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      },
+      {
+        "q": 6,
+        "u": "tranche",
+        "nom": "jambon de Bayonne",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": 6,
+        "u": "tranche",
+        "nom": "jambon blanc",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": 100,
+        "u": "g",
+        "nom": "coppa",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "tomates cerises",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      }
+    ],
+    "etapes": [],
+    "notes": ""
   }
 ]
