@@ -506,29 +506,29 @@
         "rayon": "Crèmerie – Œufs"
       },
       {
-        "q": 2,
-        "u": "verre",
+        "q": 40,
+        "u": "cl",
         "nom": "lait",
-        "detail": "(petits verres bleus)",
+        "detail": "",
         "rayon": "Crèmerie – Œufs"
       },
       {
-        "q": 1,
-        "u": "verre",
+        "q": 20,
+        "u": "cl",
         "nom": "crème liquide",
-        "detail": "(petit verre)",
+        "detail": "",
         "rayon": "Crèmerie – Œufs"
       },
       {
-        "q": null,
-        "u": "",
+        "q": 150,
+        "u": "g",
         "nom": "lardons",
         "detail": "",
         "rayon": "Boucherie – Poissonnerie"
       },
       {
-        "q": 1,
-        "u": "sachet",
+        "q": 70,
+        "u": "g",
         "nom": "fromage râpé",
         "detail": "",
         "rayon": "Crèmerie – Œufs"
