@@ -1,5 +1,5 @@
 {
-  "majLe": 1795901409411,
+  "majLe": 1795901419144,
   "repas": {
     "2-Midi": [
       {
@@ -14,6 +14,10 @@
       }
     ],
     "0-Midi": [
+      {
+        "id": "raclette",
+        "portions": 6
+      },
       {
         "id": "quiche-lorraine-ex01",
         "portions": 6
