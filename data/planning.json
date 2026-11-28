@@ -1,5 +1,5 @@
 {
-  "majLe": 1795901419144,
+  "majLe": 1795901432934,
   "repas": {
     "2-Midi": [
       {
@@ -25,12 +25,6 @@
     ]
   },
   "debut": "samedi",
-  "achats": [
-    "Papier toilette",
-    "Sopalin",
-    "Produit vitres",
-    "Dentifrice papa",
-    "Gâteaux goûter Naël (Savane, BN…)"
-  ],
+  "achats": [],
   "ajouts": []
 }
