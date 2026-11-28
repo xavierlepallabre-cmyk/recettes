@@ -1,1 +1,32 @@
-{ "majLe": 0, "debut": "samedi", "repas": {} }
+{
+  "majLe": 1795901409411,
+  "repas": {
+    "2-Midi": [
+      {
+        "id": "gateau-yaourt-ex03",
+        "portions": 8
+      }
+    ],
+    "2-Soir": [
+      {
+        "id": "quiche-lorraine-ex01",
+        "portions": 6
+      }
+    ],
+    "0-Midi": [
+      {
+        "id": "quiche-lorraine-ex01",
+        "portions": 6
+      }
+    ]
+  },
+  "debut": "samedi",
+  "achats": [
+    "Papier toilette",
+    "Sopalin",
+    "Produit vitres",
+    "Dentifrice papa",
+    "Gâteaux goûter Naël (Savane, BN…)"
+  ],
+  "ajouts": []
+}
