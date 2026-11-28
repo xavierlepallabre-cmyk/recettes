@@ -1665,5 +1665,85 @@
       "Mettre au four pendant 1 h 30."
     ],
     "notes": "Pour 3 personnes sur deux repas."
+  },
+  {
+    "id": "roti-porc",
+    "titre": "Rôti de porc",
+    "categorie": "Plat",
+    "portions": 6,
+    "tempsPrep": null,
+    "tempsCuisson": 90,
+    "photo": "",
+    "ingredients": [
+      {
+        "q": null,
+        "u": "",
+        "nom": "rôti de porc",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": 20,
+        "u": "g",
+        "nom": "fond de veau",
+        "detail": "",
+        "rayon": "Épicerie"
+      },
+      {
+        "q": 1,
+        "u": "kg",
+        "nom": "pommes de terre",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      },
+      {
+        "q": 60,
+        "u": "g",
+        "nom": "beurre",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 1,
+        "u": "gousse",
+        "nom": "ail",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      },
+      {
+        "q": 1,
+        "u": "",
+        "nom": "oignon",
+        "detail": "(gros)",
+        "rayon": "Fruits et légumes"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "sel",
+        "detail": "",
+        "rayon": "Épicerie"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "poivre",
+        "detail": "",
+        "rayon": "Épicerie"
+      }
+    ],
+    "etapes": [
+      "Préchauffer le four à 190 °C.",
+      "Mettre le rôti dans un plat adapté.",
+      "Couper l'oignon en petits cubes.",
+      "Couper les pommes de terre en quartiers.",
+      "Mettre tout dans le plat.",
+      "Préparer le fond de veau et le verser.",
+      "Compléter avec de l'eau.",
+      "Répartir le beurre.",
+      "Saler et poivrer.",
+      "Mettre au four pendant 1 h 30."
+    ],
+    "notes": "Pour 3 personnes sur deux repas."
   }
 ]
