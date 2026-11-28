@@ -1,5 +1,5 @@
 {
-  "majLe": 1795902194069,
+  "majLe": 1795902219012,
   "repas": {
     "0-Midi": [
       {
@@ -11,6 +11,12 @@
       {
         "id": "poulet-roti",
         "portions": 3
+      }
+    ],
+    "2-Midi": [
+      {
+        "id": "poulet-roti",
+        "portions": 2
       }
     ]
   },
