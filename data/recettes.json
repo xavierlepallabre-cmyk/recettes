@@ -1800,5 +1800,25 @@
     ],
     "etapes": [],
     "notes": ""
+  },
+  {
+    "id": "plat-picard",
+    "titre": "Plat Picard",
+    "categorie": "Plat",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "ingredients": [
+      {
+        "q": 1,
+        "u": "",
+        "nom": "plat Picard",
+        "detail": "",
+        "rayon": "Surgelés"
+      }
+    ],
+    "etapes": [],
+    "notes": "Plat surgelé de chez Picard : au menu, choisir le nombre de personnes, la liste de courses compte un plat par personne."
   }
 ]

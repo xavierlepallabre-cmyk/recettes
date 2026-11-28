@@ -16,7 +16,7 @@ const HABITUELS_DEFAUT = [
     { titre: 'Salle de bain', items: ['Gel douche papa', 'Gel douche maman', 'Gel douche Naël', 'Dentifrice papa', 'Dentifrice maman', 'Dentifrice Naël', 'Shampoing maman'] }
   ] },
   { id: 'habituels', titre: 'Courses habituelles', icone: '🥛', groupes: [
-    { titre: '', items: ['Café', 'Gâteaux goûter Naël (Savane, BN…)', 'Kinder Joy', 'Kinder Chocobon', 'Glace Naël', 'Yaourts papa', 'Yaourts maman', 'Yaourts Naël', 'Beurre', 'Sel', 'Poivre'] }
+    { titre: '', items: ['Café', 'Plats Picard', 'Gâteaux goûter Naël (Savane, BN…)', 'Kinder Joy', 'Kinder Chocobon', 'Glace Naël', 'Yaourts papa', 'Yaourts maman', 'Yaourts Naël', 'Beurre', 'Sel', 'Poivre'] }
   ] }
 ];
 const catalogue = () => etat.planning.habituels || HABITUELS_DEFAUT;
@@ -104,7 +104,8 @@ const COUPURE = /( de | d'| d’| à | au | aux | en |\s*\()/;
 function accorderTete(nom, fn) {
   const m = nom.split(COUPURE);
   const tete = m.shift();
-  return tete.split(' ').map(fn).join(' ') + m.join('');
+  // les noms propres (Picard, Morteau…) restent invariables
+  return tete.split(' ').map((w, n) => n > 0 && /^[A-ZÀ-Ý]/.test(w) ? w : fn(w)).join(' ') + m.join('');
 }
 const motPluriel = w => !w || /[sxz]$/i.test(w) || w.length < 2 ? w : /eau$/i.test(w) ? w + 'x' : w + 's';
 const motSingulier = w => /eaux$/i.test(w) ? w.slice(0, -1) : w.length > 3 && /[^s]s$/i.test(w) ? w.slice(0, -1) : w;
