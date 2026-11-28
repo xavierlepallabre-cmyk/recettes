@@ -155,6 +155,14 @@ input.recherche:focus { border-color: var(--accent); outline: none; }
 .creneau { display: flex; flex-direction: column; gap: .35rem; }
 .case.ajout-case { min-height: 44px; justify-content: center; color: var(--doux); font-weight: 600; font-size: .9rem; padding: .3rem; }
 
+.interrupteur { display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left; background: var(--carte); border: 2px solid var(--ligne); border-radius: var(--rayon); padding: .8rem 1rem; margin: .5rem 0 1rem; cursor: pointer; box-shadow: var(--ombre); }
+.interrupteur .aide { display: block; margin: .1rem 0 0; }
+.int-bouton { flex-shrink: 0; width: 56px; height: 32px; border-radius: 999px; background: var(--ligne); position: relative; transition: background .2s; }
+.int-bouton::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .2s; }
+.interrupteur.actif { border-color: var(--vert); }
+.interrupteur.actif .int-bouton { background: var(--vert); }
+.interrupteur.actif .int-bouton::after { left: 28px; }
+
 /* ----- Liste de courses ----- */
 .rayon { margin-bottom: 1.3rem; }
 .rayon h3 { font-size: 1.1rem; color: var(--accent-fonce); border-bottom: 2px solid var(--accent-clair); padding-bottom: .3rem; margin-bottom: .3rem; }

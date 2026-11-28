@@ -267,7 +267,9 @@ function migrerPlanning(p) {
   }
   const listes = {};
   for (const [cle, v] of Object.entries(repas)) {
-    const plats = (Array.isArray(v) ? v : [v]).filter(x => x && x.id);
+    const plats = (Array.isArray(v) ? v : [v]).filter(x => x && x.id)
+      // un plat dont la recette a été supprimée disparaît du menu
+      .filter(x => !etat.recettes.length || etat.recettes.some(r => r.id === x.id));
     if (plats.length) listes[cle] = plats;
   }
   return { ...p, repas: listes, debut: DEBUT_SEMAINE };
@@ -280,10 +282,15 @@ function rangerPlats(plats) {
   const rang = p => { const i = ORDRE_SERVICE.indexOf(recette(p.id)?.categorie); return i < 0 ? 99 : i; };
   return plats.map((p, n) => [p, n]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
+/* Nombre de personnes à table : 2 les lundis, mardis, jeudis et vendredis midi
+   (hors vacances scolaires), 3 sinon */
+const FOYER = 3, MIDIS_ECOLE = [2, 3, 5, 6];   // positions dans JOURS (samedi = 0)
+const estMidiEcole = cle => { const [ij, rp] = cle.split('-'); return rp === 'Midi' && MIDIS_ECOLE.includes(Number(ij)); };
+const convives = cle => estMidiEcole(cle) && !etat.planning.vacances ? 2 : FOYER;
 function ajouterPlat(cle, r, portions) {
   const plats = platsDe(cle);
   if (plats.some(p => p.id === r.id)) return false;
-  const pour = portions || plats[0]?.portions || r.portions || 4;   // même nombre de convives que les autres plats
+  const pour = portions || plats[0]?.portions || convives(cle);   // même nombre de convives que les autres plats
   etat.planning.repas[cle] = rangerPlats([...plats, { id: r.id, portions: pour }]);
   return true;
 }
@@ -445,6 +452,11 @@ function vueSemaine() {
   });
   return `
     <h1>Menu de la semaine</h1>
+    <button class="interrupteur no-print ${etat.planning.vacances ? 'actif' : ''}" data-action="vacances" aria-pressed="${!!etat.planning.vacances}">
+      <span class="int-bouton" aria-hidden="true"></span>
+      <span><strong>🏖️ Vacances scolaires : ${etat.planning.vacances ? 'oui' : 'non'}</strong>
+      <span class="aide">${etat.planning.vacances ? 'On est 3 à tous les repas.' : 'On est 2 les lundis, mardis, jeudis et vendredis midi, 3 aux autres repas.'}</span></span>
+    </button>
     <p class="no-print aide">Touchez une case pour choisir un plat. On peut mettre plusieurs plats sur un même repas (par exemple un plat et un dessert). La liste de courses se fait toute seule.</p>
     <div class="semaine">${grille}</div>
     <div class="rangee-btn">
@@ -821,7 +833,7 @@ document.addEventListener('click', async e => {
       if (el.dataset.n !== '') {   // remplacement
         const plats = [...platsDe(cle)], n = Number(el.dataset.n), ancien = plats[n];
         if (plats.some((p, i) => p.id === r.id && i !== n)) { toast('Ce plat est déjà prévu à ce repas.'); break; }
-        plats[n] = { id: r.id, portions: ancien?.portions || r.portions || 4 };
+        plats[n] = { id: r.id, portions: ancien?.portions || convives(cle) };
         etat.planning.repas[cle] = rangerPlats(plats);
       } else if (!ajouterPlat(cle, r)) { toast('Ce plat est déjà prévu à ce repas.'); break; }
       sauverPlanning(); fermerModale(); redessinerEnGardantPosition(); break;
@@ -835,6 +847,17 @@ document.addEventListener('click', async e => {
       const n = Number(el.dataset.n), p = platsDe(el.dataset.cle)[n];
       p.portions = Math.max(1, Math.min(50, p.portions + Number(el.dataset.delta)));
       sauverPlanning(); ouvrirPlat(el.dataset.cle, n); redessinerEnGardantPosition(); break;
+    }
+    case 'vacances': {
+      const avant = { ...etat.planning };
+      etat.planning.vacances = !etat.planning.vacances;
+      // les midis d'école déjà remplis suivent le changement s'ils avaient le nombre habituel
+      for (const [cle, plats] of Object.entries(etat.planning.repas)) {
+        if (!estMidiEcole(cle)) continue;
+        const ancien = avant.vacances ? FOYER : 2;
+        plats.forEach(p => { if (p.portions === ancien) p.portions = convives(cle); });
+      }
+      sauverPlanning(); redessinerEnGardantPosition(); break;
     }
     case 'vider-semaine':
       confirmer('Effacer le menu ?', 'Tous les plats de la semaine seront enlevés, ainsi que les produits ajoutés à la liste de courses. Les recettes, elles, ne sont pas supprimées.', 'Oui, effacer le menu', () => {
