@@ -1425,5 +1425,164 @@
       "Cuire 30 min à 180 °C."
     ],
     "notes": ""
+  },
+  {
+    "id": "quiche-poireaux",
+    "titre": "Quiche aux poireaux",
+    "categorie": "Plat",
+    "portions": 6,
+    "tempsPrep": null,
+    "tempsCuisson": 40,
+    "photo": "",
+    "ingredients": [
+      {
+        "q": 1,
+        "u": "",
+        "nom": "pâte brisée",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 4,
+        "u": "",
+        "nom": "œuf",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 40,
+        "u": "cl",
+        "nom": "lait",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 20,
+        "u": "cl",
+        "nom": "crème liquide",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 70,
+        "u": "g",
+        "nom": "fromage râpé",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 2,
+        "u": "",
+        "nom": "poireau",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      },
+      {
+        "q": 1,
+        "u": "barquette",
+        "nom": "dés de jambon",
+        "detail": "(100 g)",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "sel",
+        "detail": "",
+        "rayon": "Épicerie"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "poivre",
+        "detail": "",
+        "rayon": "Épicerie"
+      }
+    ],
+    "etapes": [
+      "Battre les œufs. Ajouter le lait et la crème.",
+      "Ajouter les poireaux et les dés de jambon au mélange.",
+      "Ajouter le fromage râpé.",
+      "Saler, poivrer.",
+      "Mettre au four la pâte brisée 15 min à 180 °C.",
+      "Ajouter le mélange. Mettre au four environ 25 min à 180 °C. Surveiller la cuisson : piquer d'un couteau."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "quiche-thon",
+    "titre": "Quiche au thon",
+    "categorie": "Plat",
+    "portions": 6,
+    "tempsPrep": null,
+    "tempsCuisson": 40,
+    "photo": "",
+    "ingredients": [
+      {
+        "q": 1,
+        "u": "",
+        "nom": "pâte brisée",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 4,
+        "u": "",
+        "nom": "œuf",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 40,
+        "u": "cl",
+        "nom": "lait",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 20,
+        "u": "cl",
+        "nom": "crème liquide",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 70,
+        "u": "g",
+        "nom": "fromage râpé",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": 2,
+        "u": "boîte",
+        "nom": "thon",
+        "detail": "(140 g)",
+        "rayon": "Épicerie"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "sel",
+        "detail": "",
+        "rayon": "Épicerie"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "poivre",
+        "detail": "",
+        "rayon": "Épicerie"
+      }
+    ],
+    "etapes": [
+      "Battre les œufs. Ajouter le lait et la crème.",
+      "Ajouter le thon au mélange.",
+      "Ajouter le fromage râpé.",
+      "Saler, poivrer.",
+      "Mettre au four la pâte brisée 15 min à 180 °C.",
+      "Ajouter le mélange. Mettre au four environ 25 min à 180 °C. Surveiller la cuisson : piquer d'un couteau."
+    ],
+    "notes": ""
   }
 ]

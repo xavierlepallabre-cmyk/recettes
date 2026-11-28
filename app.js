@@ -26,7 +26,7 @@ const REPAS = ['Midi', 'Soir'];
 const CATEGORIES = ['Entrée', 'Plat', 'Dessert', 'Soupe', 'Apéritif', 'Accompagnement', 'Petit-déjeuner', 'Boisson', 'Autre'];
 const EMOJI = { 'Entrée': '🥗', 'Plat': '🍲', 'Dessert': '🍰', 'Soupe': '🥣', 'Apéritif': '🧀', 'Accompagnement': '🥔', 'Petit-déjeuner': '🥐', 'Boisson': '🍹', 'Autre': '🍽️' };
 const RAYONS = ['Fruits et légumes', 'Boucherie – Poissonnerie', 'Crèmerie – Œufs', 'Épicerie', 'Boulangerie', 'Surgelés', 'Boissons', 'Autre'];
-const UNITES = ['', 'g', 'kg', 'ml', 'cl', 'l', 'c. à soupe', 'c. à café', 'pincée', 'sachet', 'boîte', 'brique', 'paquet', 'cube', 'tablette', 'pot', 'tranche', 'gousse', 'botte', 'verre'];
+const UNITES = ['', 'g', 'kg', 'ml', 'cl', 'l', 'c. à soupe', 'c. à café', 'pincée', 'sachet', 'boîte', 'brique', 'paquet', 'cube', 'tablette', 'barquette', 'pot', 'tranche', 'gousse', 'botte', 'verre'];
 const ALIAS_UNITES = {
   'g': 'g', 'gr': 'g', 'gramme': 'g', 'grammes': 'g', 'kg': 'kg', 'kilo': 'kg', 'kilos': 'kg',
   'ml': 'ml', 'cl': 'cl', 'dl': 'dl', 'l': 'l', 'litre': 'l', 'litres': 'l',
@@ -35,7 +35,7 @@ const ALIAS_UNITES = {
   'pincée': 'pincée', 'pincées': 'pincée', 'sachet': 'sachet', 'sachets': 'sachet', 'boîte': 'boîte', 'boîtes': 'boîte',
   'pot': 'pot', 'pots': 'pot', 'tranche': 'tranche', 'tranches': 'tranche', 'gousse': 'gousse', 'gousses': 'gousse',
   'botte': 'botte', 'bottes': 'botte', 'verre': 'verre', 'verres': 'verre',
-  'brique': 'brique', 'briques': 'brique', 'paquet': 'paquet', 'paquets': 'paquet', 'cube': 'cube', 'cubes': 'cube', 'tablette': 'tablette', 'tablettes': 'tablette'
+  'brique': 'brique', 'briques': 'brique', 'paquet': 'paquet', 'paquets': 'paquet', 'cube': 'cube', 'cubes': 'cube', 'tablette': 'tablette', 'tablettes': 'tablette', 'barquette': 'barquette', 'barquettes': 'barquette'
 };
 const MOTS_RAYONS = {
   'Fruits et légumes': ['pomme', 'poire', 'citron', 'orange', 'banane', 'fraise', 'tomate', 'carotte', 'oignon', 'échalote', 'ail', 'poireau', 'courgette', 'aubergine', 'poivron', 'salade', 'laitue', 'épinard', 'champignon', 'potiron', 'courge', 'butternut', 'pomme de terre', 'patate', 'chou', 'brocoli', 'concombre', 'radis', 'navet', 'céleri', 'persil', 'ciboulette', 'basilic', 'coriandre', 'menthe', 'thym', 'laurier', 'avocat', 'haricot vert', 'petits pois', 'fruits rouges', 'framboise', 'myrtille', 'abricot', 'pêche', 'raisin', 'gingembre', 'endive', 'fenouil', 'betterave'],
@@ -92,7 +92,7 @@ function afficherNombre(n) {
   if (fr && r < 10) return (ent ? ent : '') + fr;
   return String(Math.round(r * 10) / 10).replace('.', ',');
 }
-const PLURIEL = { 'pincée': 'pincées', 'sachet': 'sachets', 'boîte': 'boîtes', 'pot': 'pots', 'tranche': 'tranches', 'gousse': 'gousses', 'botte': 'bottes', 'verre': 'verres', 'brique': 'briques', 'paquet': 'paquets', 'cube': 'cubes', 'tablette': 'tablettes' };
+const PLURIEL = { 'pincée': 'pincées', 'sachet': 'sachets', 'boîte': 'boîtes', 'pot': 'pots', 'tranche': 'tranches', 'gousse': 'gousses', 'botte': 'bottes', 'verre': 'verres', 'brique': 'briques', 'paquet': 'paquets', 'cube': 'cubes', 'tablette': 'tablettes', 'barquette': 'barquettes' };
 function qteTexte(q, u) {
   const n = q != null ? afficherNombre(q) : '';
   const unite = q != null && q > 1 && PLURIEL[u] ? PLURIEL[u] : u;
