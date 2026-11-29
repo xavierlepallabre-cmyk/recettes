@@ -104,6 +104,11 @@ input.recherche:focus { border-color: var(--accent); outline: none; }
 .vide { text-align: center; padding: 3rem 1rem; color: var(--doux); background: var(--carte); border-radius: var(--rayon); }
 .vide .gros { font-size: 3rem; }
 
+h2.rubrique { font-size: 1.3rem; margin: 1.6rem 0 .7rem; display: flex; align-items: center; gap: .5rem; }
+h2.rubrique span { font-family: system-ui, sans-serif; font-size: .8rem; background: var(--accent-clair); color: var(--accent-fonce); border-radius: 999px; padding: .1rem .6rem; }
+.puces-titre { font-weight: 700; color: var(--doux); align-self: center; min-width: 4.5rem; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .4rem; }
+
 /* ----- Fiche recette ----- */
 .fiche-tete { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: start; }
 .fiche-photo { width: 100%; border-radius: var(--rayon); aspect-ratio: 4 / 3; object-fit: cover; box-shadow: var(--ombre); }
@@ -264,6 +269,9 @@ textarea { min-height: 8rem; resize: vertical; }
   .pied { padding-bottom: 6rem; }
   h1 { font-size: 1.6rem; }
   .grille { grid-template-columns: repeat(2, 1fr); gap: .8rem; }
+  .puces { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; margin-bottom: .8rem; -webkit-overflow-scrolling: touch; }
+  .puce { white-space: nowrap; flex-shrink: 0; }
+  .puces-titre { min-width: auto; }
   .carte-titre { font-size: 1rem; }
   .carte-info { font-size: .8rem; }
   .fiche-tete, .fiche-corps { grid-template-columns: 1fr; gap: 1.2rem; }

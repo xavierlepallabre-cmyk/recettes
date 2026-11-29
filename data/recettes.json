@@ -50,7 +50,9 @@
       "Dans une cocotte anti-adhésive, mettre alternativement des couches de saucisson, d'oignons et de pommes de terre (en dernier sur le dessus = saucisson).",
       "Cuire à feu doux, couvert, pendant 35 min environ."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Porc / charcuterie",
+    "type": "Plat mijoté"
   },
   {
     "id": "riz-gaxuxa",
@@ -148,7 +150,9 @@
       "Égoutter les olives, couper la ventrêche en dés et le chorizo en tranches.",
       "Disposer le chorizo, la ventrêche et les olives sur le riz, porter à ébullition et couvrir. Laisser mijoter à feu doux 20 min."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Porc / charcuterie",
+    "type": "Riz / semoule / pâtes"
   },
   {
     "id": "boeuf-mexicaine",
@@ -275,7 +279,9 @@
       "Prolongez la cuisson à feu doux et à demi-couvert 25 min.",
       "Ajoutez le maïs et prolongez la cuisson de 5 min."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Bœuf",
+    "type": "Plat en sauce"
   },
   {
     "id": "boeuf-en-sauce",
@@ -357,7 +363,9 @@
       "Ajouter la quantité d'eau nécessaire à la cuisson (25 à 50 cl).",
       "Cuire 45 min après la rotation de la soupape."
     ],
-    "notes": "Cuisson à la cocotte-minute."
+    "notes": "Cuisson à la cocotte-minute.",
+    "viande": "Bœuf",
+    "type": "Plat en sauce"
   },
   {
     "id": "couscous",
@@ -480,7 +488,9 @@
       "Faire revenir la viande.",
       "À mi-cuisson, ajouter la viande aux légumes. Cuisson totale : environ 1 h."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Viandes mélangées",
+    "type": "Riz / semoule / pâtes"
   },
   {
     "id": "quiche-lorraine",
@@ -563,7 +573,9 @@
       "Mettre au four la pâte brisée 15 min à 180 °C.",
       "Ajouter le mélange. Mettre au four environ 25 min à 180 °C. Surveiller la cuisson : piquer d'un couteau."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Porc / charcuterie",
+    "type": "Quiche / tarte salée"
   },
   {
     "id": "goulasch-hongroise",
@@ -652,7 +664,9 @@
       "Faire mijoter quelques minutes.",
       "Faire cuire en cocotte 1 h."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Bœuf",
+    "type": "Plat en sauce"
   },
   {
     "id": "petit-sale-lentilles",
@@ -714,7 +728,9 @@
       "Ajouter la viande coupée en morceaux (préalablement cuite dans de l'eau chaude pour le petit salé).",
       "Laisser cuire à feu moyen à doux durant 20 à 30 minutes en remuant et en surveillant."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Porc / charcuterie",
+    "type": "Plat mijoté"
   },
   {
     "id": "porc-colombo",
@@ -798,7 +814,9 @@
       "Saler et poivrer.",
       "Cuire 1 h à la cocotte-minute. Réchauffer."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Porc / charcuterie",
+    "type": "Plat en sauce"
   },
   {
     "id": "coquilles-poisson",
@@ -923,7 +941,9 @@
       "Ajouter le poisson, les fruits de mer, les champignons et la chapelure. Saler, poivrer.",
       "Four 15 min à 180 °C."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Poisson / fruits de mer",
+    "type": "Plat au four"
   },
   {
     "id": "crepes-legeres",
@@ -1010,7 +1030,9 @@
       "Délayer peu à peu avec l'eau et le lait.",
       "Graisser la poêle et cuire à feu vif."
     ],
-    "notes": "16 crêpes environ."
+    "notes": "16 crêpes environ.",
+    "viande": "",
+    "type": "Crêpes / gaufres"
   },
   {
     "id": "mousse-chocolat",
@@ -1054,7 +1076,9 @@
       "Faire fondre le chocolat avec le sucre et la crème.",
       "Rajouter les jaunes d'œufs, puis les blancs en neige."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "",
+    "type": "Mousse"
   },
   {
     "id": "creme-citron",
@@ -1116,7 +1140,9 @@
       "Verser la crème sur la pâte.",
       "Cuire à 180 °C 15 min en surveillant, jusqu'à ce qu'elle soit dorée."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "",
+    "type": "Tarte"
   },
   {
     "id": "creme-speculoos",
@@ -1180,7 +1206,9 @@
       "Faire chauffer au four 1 h à 1 h 15.",
       "Sortez-les du four, puis mettez-les au réfrigérateur."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "",
+    "type": "Crème individuelle"
   },
   {
     "id": "creme-oeufs",
@@ -1235,7 +1263,9 @@
       "Faire chauffer de l'eau et la mettre dans le plat.",
       "Mettre au four 30 minutes à 180 °C."
     ],
-    "notes": "Pour 8 crèmes."
+    "notes": "Pour 8 crèmes.",
+    "viande": "",
+    "type": "Crème individuelle"
   },
   {
     "id": "panna-cotta",
@@ -1289,7 +1319,9 @@
       "Filtrer la crème, incorporer la gélatine essorée.",
       "Verser dans les verrines. Laisser refroidir 4 h. Couvrir d'un film."
     ],
-    "notes": "Accompagnement : coulis de fruits rouges, caramel."
+    "notes": "Accompagnement : coulis de fruits rouges, caramel.",
+    "viande": "",
+    "type": "Crème individuelle"
   },
   {
     "id": "clafoutis-framboises",
@@ -1379,7 +1411,9 @@
       }
     ],
     "etapes": [],
-    "notes": ""
+    "notes": "",
+    "viande": "",
+    "type": "Dessert aux fruits"
   },
   {
     "id": "crumble",
@@ -1424,7 +1458,9 @@
       "Mettre en couches, en fonction des fruits.",
       "Cuire 30 min à 180 °C."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "",
+    "type": "Dessert aux fruits"
   },
   {
     "id": "quiche-poireaux",
@@ -1508,7 +1544,9 @@
       "Mettre au four la pâte brisée 15 min à 180 °C.",
       "Ajouter le mélange. Mettre au four environ 25 min à 180 °C. Surveiller la cuisson : piquer d'un couteau."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Porc / charcuterie",
+    "type": "Quiche / tarte salée"
   },
   {
     "id": "quiche-thon",
@@ -1584,7 +1622,9 @@
       "Mettre au four la pâte brisée 15 min à 180 °C.",
       "Ajouter le mélange. Mettre au four environ 25 min à 180 °C. Surveiller la cuisson : piquer d'un couteau."
     ],
-    "notes": ""
+    "notes": "",
+    "viande": "Poisson / fruits de mer",
+    "type": "Quiche / tarte salée"
   },
   {
     "id": "poulet-roti",
@@ -1664,7 +1704,9 @@
       "Saler et poivrer.",
       "Mettre au four pendant 1 h 30."
     ],
-    "notes": "Pour 3 personnes sur deux repas."
+    "notes": "Pour 3 personnes sur deux repas.",
+    "viande": "Volaille",
+    "type": "Plat au four"
   },
   {
     "id": "roti-porc",
@@ -1744,7 +1786,9 @@
       "Saler et poivrer.",
       "Mettre au four pendant 1 h 30."
     ],
-    "notes": "Pour 3 personnes sur deux repas."
+    "notes": "Pour 3 personnes sur deux repas.",
+    "viande": "Porc / charcuterie",
+    "type": "Plat au four"
   },
   {
     "id": "raclette",
@@ -1799,7 +1843,9 @@
       }
     ],
     "etapes": [],
-    "notes": ""
+    "notes": "",
+    "viande": "Porc / charcuterie",
+    "type": "Plat convivial"
   },
   {
     "id": "plat-picard",
@@ -1819,6 +1865,8 @@
       }
     ],
     "etapes": [],
-    "notes": "Plat surgelé de chez Picard : au menu, choisir le nombre de personnes, la liste de courses compte un plat par personne."
+    "notes": "Plat surgelé de chez Picard : au menu, choisir le nombre de personnes, la liste de courses compte un plat par personne.",
+    "viande": "",
+    "type": "Plat tout prêt"
   }
 ]

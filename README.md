@@ -44,6 +44,12 @@ L'application s'ouvre alors comme une vraie application, avec son icône.
 - Le dépôt étant public, recettes et photos sont visibles par toute personne qui a le lien.
 - Les trois recettes fournies (quiche, soupe, gâteau) sont des exemples : supprimez-les quand vous voulez.
 
+## Classement et livre
+
+- Chaque recette a une **catégorie**, et selon la catégorie une **viande** et un **type** (plat en sauce, crème individuelle…). La liste des recettes se range par rubriques et se filtre avec ces boutons ; « ♻️ Pour plus de 3 » montre les recettes qui laissent des restes.
+- Chaque photo est enregistrée deux fois : `photos/` (1200 px, pour l'application) et `photos/livre/` (3000 px au plus, pour l'impression). Les informations cachées de l'appareil photo (dont la position GPS) sont effacées.
+- Le champ **« Histoire de la recette »** n'apparaît que dans le futur livre.
+
 ## Organisation des fichiers
 
 ```

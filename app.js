@@ -25,6 +25,17 @@ const ajoutsListe = () => etat.planning.ajouts || (etat.planning.ajouts = []);
 const REPAS = ['Midi', 'Soir'];
 const CATEGORIES = ['Entrée', 'Plat', 'Dessert', 'Soupe', 'Apéritif', 'Accompagnement', 'Petit-déjeuner', 'Boisson', 'Autre'];
 const EMOJI = { 'Entrée': '🥗', 'Plat': '🍲', 'Dessert': '🍰', 'Soupe': '🥣', 'Apéritif': '🧀', 'Accompagnement': '🥔', 'Petit-déjeuner': '🥐', 'Boisson': '🍹', 'Autre': '🍽️' };
+/* Classement des recettes (aide à trouver, et chapitres du futur livre) */
+const VIANDES = ['Bœuf', 'Porc / charcuterie', 'Volaille', 'Agneau / mouton', 'Poisson / fruits de mer', 'Viandes mélangées', 'Sans viande'];
+const TYPES = {
+  'Plat': ['Plat en sauce', 'Plat mijoté', 'Plat au four', 'Quiche / tarte salée', 'Riz / semoule / pâtes', 'Plat convivial', 'Plat tout prêt'],
+  'Dessert': ['Crème individuelle', 'Mousse', 'Gâteau', 'Tarte', 'Dessert aux fruits', 'Crêpes / gaufres'],
+  'Entrée': ['Salade', 'Tarte / feuilleté', 'Entrée chaude', 'Entrée froide'],
+  'Soupe': ['Soupe de légumes', 'Velouté', 'Soupe complète']
+};
+const AVEC_VIANDE = ['Plat', 'Entrée', 'Soupe'];
+const PLURIEL_CAT = { 'Entrée': 'Entrées', 'Plat': 'Plats', 'Dessert': 'Desserts', 'Soupe': 'Soupes', 'Apéritif': 'Apéritifs', 'Accompagnement': 'Accompagnements', 'Petit-déjeuner': 'Petits-déjeuners', 'Boisson': 'Boissons', 'Autre': 'Autres' };
+const RESTES_DES = 4;   // recette pour 4 personnes ou plus : il y aura des restes (on est 3)
 const RAYONS = ['Fruits et légumes', 'Boucherie – Poissonnerie', 'Crèmerie – Œufs', 'Épicerie', 'Boulangerie', 'Surgelés', 'Boissons', 'Autre'];
 const UNITES = ['', 'g', 'kg', 'ml', 'cl', 'l', 'c. à soupe', 'c. à café', 'pincée', 'sachet', 'boîte', 'brique', 'paquet', 'cube', 'tablette', 'barquette', 'pot', 'tranche', 'gousse', 'botte', 'verre'];
 const ALIAS_UNITES = {
@@ -51,7 +62,7 @@ const etat = {
   recettes: [],
   planning: { majLe: 0, repas: {} },   // repas["0-Midi"] = [{ id, portions }, …] (plusieurs plats par repas)
   coches: {},                           // liste de courses : articles cochés (par appareil)
-  filtre: { texte: '', categorie: '' },
+  filtre: { texte: '', categorie: '', viande: '', type: '', restes: false },
   photosTemp: {},                       // photos fraîchement envoyées (avant mise en ligne)
   brouillon: null                       // recette en cours d'édition
 };
@@ -378,33 +389,58 @@ function vueRecettes(seulementResultats = false) {
   const cats = CATEGORIES.filter(c => etat.recettes.some(r => r.categorie === c));
   const liste = etat.recettes
     .filter(r => !f.categorie || r.categorie === f.categorie)
-    .filter(r => !f.texte || normaliser(r.titre + ' ' + (r.ingredients || []).map(i => i.nom).join(' ')).includes(normaliser(f.texte)))
+    .filter(r => !f.viande || r.viande === f.viande)
+    .filter(r => !f.type || r.type === f.type)
+    .filter(r => !f.restes || (r.portions || 0) >= RESTES_DES)
+    .filter(r => !f.texte || normaliser([r.titre, r.viande, r.type, ...(r.ingredients || []).map(i => i.nom)].join(' ')).includes(normaliser(f.texte)))
     .sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
 
-  const cartes = liste.map(r => `
+  const carte = r => `
     <a class="carte" href="#/recette/${encodeURIComponent(r.id)}">
       ${imgRecette(r, 'carte-photo')}
       <div class="carte-corps">
         <p class="carte-titre">${echap(r.titre)}</p>
-        <div class="carte-info">${echap(r.categorie || '')}${r.tempsPrep || r.tempsCuisson ? ' · ' + ((+r.tempsPrep || 0) + (+r.tempsCuisson || 0)) + ' min' : ''}</div>
+        <div class="carte-info">${echap(r.type || r.categorie || '')}${(r.portions || 0) >= RESTES_DES ? ' · ♻️ ' + r.portions + ' pers.' : ''}</div>
       </div>
-    </a>`).join('');
-  const resultats = liste.length ? `<div class="grille">${cartes}</div>` : `
+    </a>`;
+  // Rangement par rubriques : catégorie, puis viande (plats) ou type (desserts)
+  const rubrique = r => !f.categorie ? `${EMOJI[r.categorie] || ''} ${PLURIEL_CAT[r.categorie] || r.categorie || 'Autres'}`
+    : AVEC_VIANDE.includes(f.categorie) && !f.viande ? (r.viande || 'Autres')
+    : !f.type && TYPES[f.categorie] ? (r.type || 'Autres') : '';
+  const ordre = r => !f.categorie ? CATEGORIES.indexOf(r.categorie)
+    : AVEC_VIANDE.includes(f.categorie) && !f.viande ? (VIANDES.indexOf(r.viande) + 1 || 99)
+    : TYPES[f.categorie] ? ((TYPES[f.categorie] || []).indexOf(r.type) + 1 || 99) : 0;
+  let grille = '';
+  if (f.texte) grille = `<div class="grille">${liste.map(carte).join('')}</div>`;
+  else {
+    const groupes = {};
+    for (const r of liste) (groupes[rubrique(r)] = groupes[rubrique(r)] || []).push(r);
+    grille = Object.entries(groupes).sort((a, b) => ordre(a[1][0]) - ordre(b[1][0])).map(([titre, rs]) =>
+      `${titre ? `<h2 class="rubrique">${echap(titre)} <span>${rs.length}</span></h2>` : ''}<div class="grille">${rs.map(carte).join('')}</div>`).join('');
+  }
+  const resultats = liste.length ? grille : `
       <div class="vide"><div class="gros">🍽️</div>
       <p>${etat.recettes.length ? 'Aucune recette ne correspond à cette recherche.' : 'Aucune recette pour le moment.'}</p>
       ${etat.recettes.length ? `<button class="btn" data-action="effacer-recherche">Voir toutes les recettes</button>` : ''}</div>`;
   if (seulementResultats) return resultats;
 
+  const presents = (champ, valeurs) => valeurs.filter(v => etat.recettes.some(r => r.categorie === f.categorie && r[champ] === v));
+  const rangee = (titre, champ, valeurs) => valeurs.length > 1 ? `<div class="puces"><span class="puces-titre">${titre}</span>
+      <button class="puce ${!f[champ] ? 'actif' : ''}" data-action="filtre" data-champ="${champ}" data-val="">Tous</button>
+      ${valeurs.map(v => `<button class="puce ${f[champ] === v ? 'actif' : ''}" data-action="filtre" data-champ="${champ}" data-val="${echap(v)}">${echap(v)}</button>`).join('')}</div>` : '';
   return `
     <div class="barre-titre">
       <h1>Mes recettes</h1>
       ${estGestion() ? `<a class="btn principal grand" href="#/ajouter">➕ Ajouter une recette</a>` : ''}
     </div>
-    <input type="search" class="recherche" id="recherche" placeholder="Chercher une recette ou un ingrédient…" value="${echap(f.texte)}" aria-label="Chercher une recette">
+    <input type="search" class="recherche" id="recherche" placeholder="Chercher une recette…" value="${echap(f.texte)}" aria-label="Chercher une recette">
     ${cats.length > 1 ? `<div class="puces">
       <button class="puce ${!f.categorie ? 'actif' : ''}" data-action="filtre-cat" data-cat="">Toutes</button>
       ${cats.map(c => `<button class="puce ${f.categorie === c ? 'actif' : ''}" data-action="filtre-cat" data-cat="${echap(c)}">${EMOJI[c]} ${echap(c)}</button>`).join('')}
+      <button class="puce ${f.restes ? 'actif' : ''}" data-action="filtre-restes">♻️ Pour plus de 3</button>
     </div>` : ''}
+    ${f.categorie && AVEC_VIANDE.includes(f.categorie) ? rangee('Viande', 'viande', presents('viande', VIANDES)) : ''}
+    ${f.categorie && TYPES[f.categorie] ? rangee('Type', 'type', presents('type', TYPES[f.categorie])) : ''}
     <div id="resultats">${resultats}</div>`;
 }
 
@@ -425,7 +461,8 @@ function vueRecette(id) {
     <div class="fiche-tete">
       ${imgRecette(r, 'fiche-photo')}
       <div>
-        ${r.categorie ? `<span class="categorie">${EMOJI[r.categorie] || ''} ${echap(r.categorie)}</span>` : ''}
+        <div class="etiquettes">${r.categorie ? `<span class="categorie">${EMOJI[r.categorie] || ''} ${echap(r.categorie)}</span>` : ''}
+          ${r.viande ? `<span class="categorie">${echap(r.viande)}</span>` : ''}${r.type ? `<span class="categorie">${echap(r.type)}</span>` : ''}</div>
         <h1>${echap(r.titre)}</h1>
         <div class="temps">${tempsTexte(r).map(t => `<span>${t}</span>`).join('')}</div>
         <div class="portions" aria-label="Nombre de personnes">
@@ -614,12 +651,19 @@ function vueEdition(id) {
           <input type="number" id="f-cuis" min="0" placeholder="Cuisson" value="${echap(b.tempsCuisson)}" aria-label="Cuisson en minutes"></div></div>
       </div>
 
+      <div class="ligne-3">
+        ${AVEC_VIANDE.includes(b.categorie) ? `<div class="champ"><label for="f-viande">Viande</label>
+          <select id="f-viande"><option value="">—</option>${VIANDES.map(v => `<option ${b.viande === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>` : ''}
+        ${TYPES[b.categorie] ? `<div class="champ"><label for="f-type">Type de ${b.categorie.toLowerCase()}</label>
+          <select id="f-type"><option value="">—</option>${TYPES[b.categorie].map(v => `<option ${b.type === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>` : ''}
+      </div>
+
       <div class="champ"><span class="etiquette">Photo</span>
         <div class="zone-photo">${apercu}
           <div><label class="btn" for="f-photo">📷 ${b.photo || b._photoNouvelle ? 'Changer la photo' : 'Choisir une photo'}</label>
           <input type="file" id="f-photo" accept="image/*" hidden>
           ${b.photo || b._photoNouvelle ? `<button type="button" class="btn discret" data-action="retirer-photo">Retirer</button>` : ''}
-          <p class="aide">La photo est réduite automatiquement avant l'envoi.</p></div>
+          <p class="aide">Deux copies sont enregistrées : une petite pour l'application, une grande pour le futur livre.</p></div>
         </div></div>
 
       <div class="champ"><span class="etiquette">Ingrédients</span>
@@ -635,6 +679,10 @@ function vueEdition(id) {
 
       <div class="champ"><label for="f-notes">Astuce (facultatif)</label>
         <textarea id="f-notes" rows="3" style="min-height:4rem">${echap(b.notes || '')}</textarea></div>
+
+      <div class="champ"><label for="f-histoire">📖 Histoire de la recette (pour le livre)</label>
+        <p class="aide">Facultatif. D'où vient cette recette, qui la faisait, pour quelles occasions… N'apparaît que dans le livre.</p>
+        <textarea id="f-histoire" rows="4" style="min-height:5rem" placeholder="ex. : La recette de Mamie, qu'elle faisait pour chaque Noël…">${echap(b.histoire || '')}</textarea></div>
 
       <div class="rangee-btn">
         <button type="submit" class="btn principal grand">💾 Enregistrer la recette</button>
@@ -666,16 +714,21 @@ function lireFormulaire() {
   }));
   b.etapes = $('#f-etapes').value.split('\n').map(s => s.replace(/^\s*\d+[.)-]\s*/, '').trim()).filter(Boolean);
   b.notes = $('#f-notes').value.trim();
+  b.histoire = $('#f-histoire').value.trim();
+  b.viande = $('#f-viande') ? $('#f-viande').value : '';
+  b.type = $('#f-type') ? $('#f-type').value : '';
 }
 
-async function reduirePhoto(fichier) {
+/* Recadre la photo à une taille maximale. Le passage par le canevas efface aussi
+   les informations cachées de l'appareil (dont la position GPS). */
+async function reduirePhoto(fichier, max = 1200, qualite = 0.82) {
   const url = URL.createObjectURL(fichier);
   const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
-  const max = 1200, ech = Math.min(1, max / Math.max(img.width, img.height));
+  const ech = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = Math.round(img.width * ech); c.height = Math.round(img.height * ech);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   URL.revokeObjectURL(url);
-  return c.toDataURL('image/jpeg', 0.82);
+  return c.toDataURL('image/jpeg', qualite);
 }
 
 async function enregistrerRecette() {
@@ -687,15 +740,26 @@ async function enregistrerRecette() {
   try {
     const nouvelle = !b.id;
     if (nouvelle) b.id = nouvelId(b.titre);
-    const anciennePhoto = recette(b.id)?.photo;
+    const anciennePhoto = recette(b.id)?.photo, ancienneLivre = recette(b.id)?.photoLivre;
     if (b._photoNouvelle) {
       attente(true, 'Envoi de la photo…');
-      const chemin = `photos/${b.id}-${Date.now().toString(36)}.jpg`;
-      await ecrireFichierGh(chemin, b._photoNouvelle.split(',')[1], `Photo : ${b.titre}`);
-      etat.photosTemp[chemin] = b._photoNouvelle;
-      b.photo = chemin;
+      const nom = `${b.id}-${Date.now().toString(36)}.jpg`;
+      await ecrireFichierGh('photos/' + nom, b._photoNouvelle.split(',')[1], `Photo : ${b.titre}`);
+      etat.photosTemp['photos/' + nom] = b._photoNouvelle;
+      b.photo = 'photos/' + nom;
+      // grande copie pour le livre (3000 pixels au plus)
+      b.photoLivre = '';
+      if (b._fichier) {
+        attente(true, 'Envoi de la grande photo pour le livre…');
+        try {
+          const grande = await reduirePhoto(b._fichier, 3000, 0.9);
+          await ecrireFichierGh('photos/livre/' + nom, grande.split(',')[1], `Photo pour le livre : ${b.titre}`);
+          b.photoLivre = 'photos/livre/' + nom;
+        } catch (e) { console.warn(e); toast('La grande photo pour le livre n\'a pas pu être enregistrée.', 4000); }
+      }
     }
-    const propre = { id: b.id, titre: b.titre, categorie: b.categorie, portions: b.portions, tempsPrep: b.tempsPrep || null, tempsCuisson: b.tempsCuisson || null, photo: b.photo || '', ingredients: b.ingredients, etapes: b.etapes, notes: b.notes };
+    if (!b.photo) b.photoLivre = '';
+    const propre = { id: b.id, titre: b.titre, categorie: b.categorie, portions: b.portions, tempsPrep: b.tempsPrep || null, tempsCuisson: b.tempsCuisson || null, photo: b.photo || '', photoLivre: b.photoLivre || '', viande: b.viande || '', type: b.type || '', ingredients: b.ingredients, etapes: b.etapes, notes: b.notes, histoire: b.histoire || '' };
     attente(true, 'Enregistrement de la recette…');
     await modifierRecettesGh(liste => {
       const i = liste.findIndex(r => r.id === propre.id);
@@ -703,6 +767,7 @@ async function enregistrerRecette() {
       return liste;
     }, `${nouvelle ? 'Ajout' : 'Modification'} : ${b.titre}`);
     if (anciennePhoto && anciennePhoto !== propre.photo) supprimerFichierGh(anciennePhoto, `Ancienne photo : ${b.titre}`).catch(() => { });
+    if (ancienneLivre && ancienneLivre !== propre.photoLivre) supprimerFichierGh(ancienneLivre, `Ancienne photo livre : ${b.titre}`).catch(() => { });
     etat.brouillon = null;
     attente(false);
     toast('✅ Recette enregistrée. Visible sur les téléphones d\'ici 1 à 2 minutes.', 4500);
@@ -833,8 +898,10 @@ document.addEventListener('click', async e => {
     case 'fermer-modale': etat.restesEnAttente = null; fermerModale(); break;
     case 'confirmer-oui': fermerModale(); confirmer._fn && confirmer._fn(); break;
     case 'imprimer': window.print(); break;
-    case 'filtre-cat': etat.filtre.categorie = el.dataset.cat; afficher(); break;
-    case 'effacer-recherche': etat.filtre = { texte: '', categorie: '' }; afficher(); break;
+    case 'filtre-cat': Object.assign(etat.filtre, { categorie: el.dataset.cat, viande: '', type: '' }); afficher(); break;
+    case 'filtre': etat.filtre[el.dataset.champ] = el.dataset.val; afficher(); break;
+    case 'filtre-restes': etat.filtre.restes = !etat.filtre.restes; afficher(); break;
+    case 'effacer-recherche': etat.filtre = { texte: '', categorie: '', viande: '', type: '', restes: false }; afficher(); break;
     case 'portions': {
       const r = recette(el.dataset.id); etat.portionsVues = etat.portionsVues || {};
       const v = (etat.portionsVues[r.id] || r.portions || 4) + Number(el.dataset.delta);
@@ -964,7 +1031,7 @@ document.addEventListener('click', async e => {
       etat.brouillon.ingredients = etat.brouillon.ingredients.filter(i => i.nom).concat(nouv);
       fermerModale(); redessinerEnGardantPosition(); toast(`${nouv.length} ingrédient(s) ajouté(s). Vérifiez-les.`); break;
     }
-    case 'retirer-photo': lireFormulaire(); etat.brouillon.photo = ''; etat.brouillon._photoNouvelle = null; redessinerEnGardantPosition(); break;
+    case 'retirer-photo': lireFormulaire(); etat.brouillon.photo = ''; etat.brouillon.photoLivre = ''; etat.brouillon._photoNouvelle = null; etat.brouillon._fichier = null; redessinerEnGardantPosition(); break;
     case 'oublier-jeton': localStorage.removeItem('recettes-github'); toast('Jeton oublié sur cet ordinateur.'); afficher(); break;
     case 'exporter': {
       const blob = new Blob([JSON.stringify(etat.recettes, null, 2)], { type: 'application/json' });
@@ -981,13 +1048,14 @@ document.addEventListener('change', async e => {
     ecrireLocal('recettes-coches', etat.coches);
     el.closest('.article').classList.toggle('coche', el.checked);
   }
+  if (el.id === 'f-cat') { lireFormulaire(); redessinerEnGardantPosition(); }
   if (el.classList.contains('nom-ingr')) { // devine le rayon quand on tape le nom
     const sel = $('.rayon-ingr', el.closest('.ligne-ingr'));
     if (sel.value === 'Autre') sel.value = devinerRayon(el.value);
   }
   if (el.id === 'f-photo' && el.files[0]) {
     lireFormulaire(); attente(true, 'Préparation de la photo…');
-    try { etat.brouillon._photoNouvelle = await reduirePhoto(el.files[0]); }
+    try { etat.brouillon._photoNouvelle = await reduirePhoto(el.files[0]); etat.brouillon._fichier = el.files[0]; }
     catch { toast('Cette image n\'a pas pu être lue.'); }
     attente(false); redessinerEnGardantPosition();
   }
