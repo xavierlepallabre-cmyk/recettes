@@ -315,6 +315,47 @@ textarea { min-height: 8rem; resize: vertical; }
   .toast { bottom: 6rem; }
 }
 
+/* ===== Design « Ardoise » ===== */
+:root { --fond:#F3F5F8; --carte:#FFFFFF; --encre:#1B2A41; --doux:#5E6B7E; --accent:#1B2A41; --accent-fonce:#0E1A2D;
+  --accent-clair:#E6EAF1; --vert:#2C7A57; --vert-clair:#E3F1EA; --ligne:#DCE1E8; --rayon:8px; --ombre:0 1px 2px rgba(27,42,65,.06);
+  --laiton:#C9962F; }
+body { font-family: "Fira Sans", system-ui, sans-serif; }
+h1, h2, h3, .logo, .carte-titre, .jour, .modale-boite h2, h2.rubrique, .case .case-titre { font-family: "Fira Sans", sans-serif; font-weight: 600; letter-spacing: -.005em; }
+h1 { font-size: 1.9rem; }
+.entete { background: var(--accent); border: none; box-shadow: none; padding: .8rem 1.5rem; }
+.logo { color: #fff; font-size: 0; } .logo span { font-size: 1.35rem; font-weight: 600; }
+.nav-haut a { color: #C9D2DF; font-weight: 500; border-radius: 0; padding: .6rem .9rem; }
+.nav-haut a:hover { background: transparent; color: #fff; }
+.nav-haut a.actif { background: transparent; color: #fff; box-shadow: inset 0 -3px 0 var(--laiton); }
+.btn { border-radius: 8px; border-width: 1.5px; font-weight: 600; }
+.btn.principal { background: var(--accent); border-color: var(--accent); }
+input.recherche { border-radius: 8px; border-width: 1.5px; }
+.puce { border-radius: 8px; border-width: 1.5px; font-weight: 500; background: #fff; }
+.puce.actif { background: var(--accent); border-color: var(--accent); }
+/* les recettes en index : vignette à gauche, texte à droite */
+.grille { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: .6rem; }
+.carte { flex-direction: row; align-items: center; border: 1px solid var(--ligne); border-radius: 8px; }
+.carte:hover { transform: none; border-color: var(--laiton); }
+.carte-photo, .carte .vignette-vide { width: 92px; height: 72px; aspect-ratio: auto; flex-shrink: 0; font-size: 1.9rem; border-radius: 0; background: var(--accent-clair); }
+.carte-corps { padding: .5rem 1rem; }
+.carte-titre { font-size: 1.05rem; }
+h2.rubrique { padding-left: .7rem; border-left: 4px solid var(--laiton); font-size: 1.15rem; }
+h2.rubrique span { background: var(--accent-clair); color: var(--accent); }
+.etapes li::before { background: var(--accent); border-radius: 6px; }
+.categorie { background: var(--accent-clair); color: var(--accent); border-radius: 6px; font-weight: 600; }
+.bloc, .formulaire, .panneau { border: 1px solid var(--ligne); }
+.case { border-radius: 8px; } .case.pleine { border-color: var(--ligne); border-left: 4px solid var(--laiton); }
+.rayon h3 { color: var(--accent); font-size: 1rem; border-bottom: 1px solid var(--ligne); }
+.notes { background: #FBF5E6; border-left-color: var(--laiton); }
+.puce-hab { border-radius: 8px; background: #fff; font-weight: 500; }
+.interrupteur { border-radius: 8px; }
+@media (max-width: 760px) {
+  .entete { justify-content: flex-start; }
+  .grille { grid-template-columns: 1fr; }
+  .nav-bas { background: var(--accent); border: none; }
+  .nav-bas a { color: #AEB9C9; } .nav-bas a.actif { background: transparent; color: #fff; box-shadow: inset 0 3px 0 var(--laiton); }
+}
+
 /* ===== Impression ===== */
 @media print {
   @page { margin: 1.4cm; }

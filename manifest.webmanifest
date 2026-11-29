@@ -3,8 +3,8 @@
   "short_name": "Recettes",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#FBF7F1",
-  "theme_color": "#C4572B",
+  "background_color": "#F3F5F8",
+  "theme_color": "#1B2A41",
   "lang": "fr",
   "icons": [
     { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" },
