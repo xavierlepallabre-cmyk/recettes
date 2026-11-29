@@ -1,19 +1,6 @@
 {
-  "majLe": 1795937118847,
-  "repas": {
-    "0-Midi": [
-      {
-        "id": "boeuf-mexicaine",
-        "portions": 3
-      }
-    ],
-    "1-Midi": [
-      {
-        "id": "boeuf-mexicaine",
-        "portions": 3
-      }
-    ]
-  },
+  "majLe": 1795937134290,
+  "repas": {},
   "debut": "samedi",
   "achats": [],
   "ajouts": []
