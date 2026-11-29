@@ -1,58 +1,6 @@
 {
-  "majLe": 1795937090272,
-  "repas": {
-    "1-Midi": [
-      {
-        "id": "poulet-roti",
-        "portions": 3
-      }
-    ],
-    "2-Soir": [
-      {
-        "id": "poulet-roti",
-        "portions": 3,
-        "restes": true
-      }
-    ],
-    "1-Soir": [
-      {
-        "id": "poulet-roti",
-        "portions": 3
-      }
-    ],
-    "0-Soir": [
-      {
-        "id": "poulet-roti",
-        "portions": 3
-      }
-    ],
-    "2-Midi": [
-      {
-        "id": "poulet-roti",
-        "portions": 2
-      }
-    ],
-    "3-Soir": [
-      {
-        "id": "poulet-roti",
-        "portions": 3,
-        "restes": true
-      }
-    ],
-    "4-Soir": [
-      {
-        "id": "poulet-roti",
-        "portions": 3
-      }
-    ],
-    "5-Soir": [
-      {
-        "id": "poulet-roti",
-        "portions": 3,
-        "restes": true
-      }
-    ]
-  },
+  "majLe": 1795937097679,
+  "repas": {},
   "debut": "samedi",
   "achats": [],
   "ajouts": []
