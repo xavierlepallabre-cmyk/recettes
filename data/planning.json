@@ -1,5 +1,5 @@
 {
-  "majLe": 1795938064405,
+  "majLe": 1795938070471,
   "repas": {
     "0-Soir": [
       {
@@ -108,7 +108,10 @@
     "Yaourts maman",
     "Yaourts papa",
     "Yaourts Naël",
-    "Beurre"
+    "Beurre",
+    "Glace Naël",
+    "Dentifrice Naël",
+    "Dentifrice papa"
   ],
   "ajouts": []
 }
