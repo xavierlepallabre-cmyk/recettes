@@ -1,6 +1,13 @@
 {
-  "majLe": 1795937134290,
-  "repas": {},
+  "majLe": 1795937616836,
+  "repas": {
+    "0-Midi": [
+      {
+        "id": "poulet-roti",
+        "portions": 3
+      }
+    ]
+  },
   "debut": "samedi",
   "achats": [],
   "ajouts": []
