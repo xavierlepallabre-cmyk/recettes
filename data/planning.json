@@ -1,5 +1,5 @@
 {
-  "majLe": 1795938799655,
+  "majLe": 1795939113255,
   "repas": {
     "0-Soir": [
       {
@@ -97,6 +97,11 @@
       {
         "id": "acc-salade",
         "portions": 2
+      },
+      {
+        "id": "clafoutis-framboises",
+        "portions": 2,
+        "accomps": []
       }
     ]
   },
