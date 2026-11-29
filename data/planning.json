@@ -1,5 +1,5 @@
 {
-  "majLe": 1795938010063,
+  "majLe": 1795938053473,
   "repas": {
     "0-Soir": [
       {
@@ -101,6 +101,8 @@
     ]
   },
   "debut": "samedi",
-  "achats": [],
+  "achats": [
+    "Café"
+  ],
   "ajouts": []
 }
