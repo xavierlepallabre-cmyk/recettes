@@ -888,7 +888,7 @@ function ouvrirPlat(cle, n) {
   const r = recette(p.id);
   ouvrirModale(`<h2>${nomRepas(cle)}</h2>
     <p style="font-size:1.3rem;font-family:Georgia,serif;font-weight:bold">${p.restes ? '♻️ Restes : ' : ''}${echap(r ? r.titre : 'Recette supprimée')}</p>
-    ${p.restes ? '<p class="aide">Ce sont des restes : le plat est déjà compté dans les quantités achetées. L'accompagnement, lui, se choisit ici.</p>' : ''}
+    ${p.restes ? '<p class="aide">Ce sont des restes : le plat est déjà compté dans les quantités achetées. L\'accompagnement, lui, se choisit ici.</p>' : ''}
     <div class="portions" style="margin-bottom:1rem">
       <button data-action="portions-case" data-cle="${cle}" data-n="${n}" data-delta="-1" aria-label="Une personne de moins">−</button>
       <span class="nb">${p.portions}</span>
