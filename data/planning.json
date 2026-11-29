@@ -1,5 +1,5 @@
 {
-  "majLe": 1795938053473,
+  "majLe": 1795938057189,
   "repas": {
     "0-Soir": [
       {
@@ -102,7 +102,9 @@
   },
   "debut": "samedi",
   "achats": [
-    "Café"
+    "Café",
+    "Kinder Chocobon",
+    "Gâteaux goûter Naël (Savane, BN…)"
   ],
   "ajouts": []
 }
