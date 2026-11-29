@@ -1,5 +1,5 @@
 {
-  "majLe": 1795938077527,
+  "majLe": 1795938081478,
   "repas": {
     "0-Soir": [
       {
@@ -114,7 +114,10 @@
     "Dentifrice papa",
     "Dentifrice maman",
     "Papier cuisson",
-    "Lessive"
+    "Lessive",
+    "Produit lave-vaisselle",
+    "Sopalin",
+    "Papier toilette"
   ],
   "ajouts": []
 }
