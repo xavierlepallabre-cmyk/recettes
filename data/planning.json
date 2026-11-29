@@ -1,6 +1,13 @@
 {
-  "majLe": 1795937644356,
-  "repas": {},
+  "majLe": 1795937761058,
+  "repas": {
+    "0-Soir": [
+      {
+        "id": "steak-de-boeuf-ceyd",
+        "portions": 3
+      }
+    ]
+  },
   "debut": "samedi",
   "achats": [],
   "ajouts": []
