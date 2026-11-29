@@ -123,7 +123,8 @@ const motSingulier = w => /eaux$/i.test(w) ? w.slice(0, -1) : w.length > 3 && /[
 const pluriel = nom => accorderTete(nom, motPluriel);
 const singulier = nom => accorderTete(nom, motSingulier);
 /* « de » ou « d' » devant le nom quand il y a une unité */
-const avecDe = nom => (/^[aeiouyhâàéèêëîïôœû]/i.test(nom) ? "d'" : 'de ') + nom;
+const H_ASPIRE = /^(haricot|hachis|hareng|homard|houmous|hamburger|hot)/i;   // « de haricots », pas « d'haricots »
+const avecDe = nom => (/^[aeiouyhâàéèêëîïôœû]/i.test(nom) && !H_ASPIRE.test(nom) ? "d'" : 'de ') + nom;
 /* Texte complet d'un ingrédient pour une quantité donnée */
 function libelleIngredient(q, u, nom, detail) {
   let txt;
@@ -302,7 +303,7 @@ function ajouterPlat(cle, r, portions) {
   const plats = platsDe(cle);
   if (plats.some(p => p.id === r.id)) return false;
   const pour = portions || plats[0]?.portions || convives(cle);   // même nombre de convives que les autres plats
-  etat.planning.repas[cle] = rangerPlats([...plats, { id: r.id, portions: pour }]);
+  etat.planning.repas[cle] = rangerPlats([...plats, { id: r.id, portions: pour, accomps: accompsDefaut(r) }]);
   // recette prévue pour plus de monde que la tablée : on proposera de placer les restes
   const reste = (r.portions || 0) - pour;
   etat.restesEnAttente = reste > 0 ? { id: r.id, de: cle, reste } : null;
@@ -325,6 +326,19 @@ function proposerRestes() {
     <p class="aide">La recette est prévue pour ${r.portions} personnes et vous serez ${r.portions - a.reste} à table ${nomRepas(a.de).toLowerCase()}. Où voulez-vous manger les restes ?</p>
     <div class="grille-creneaux">${g}</div>
     <div class="rangee-btn"><button class="btn grand discret large" data-action="pas-de-restes">Pas de restes (cuisiner moins)</button></div>`);
+}
+/* ---- Accompagnements ----
+   Fiches de la catégorie « Accompagnement » (quantités pour 1 personne), choisies repas par repas.
+   Un plat peut aussi avoir un accompagnement prévu dans sa recette (ingrédients marqués « accomp »),
+   proposé par défaut : ex. les pommes de terre cuites avec le poulet. */
+const PREVU = 'prevu';
+const accompagnements = () => etat.recettes.filter(r => r.categorie === 'Accompagnement').sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
+const aUnPrevu = r => (r?.ingredients || []).some(i => i.accomp);
+const nomPrevu = r => (r.ingredients || []).filter(i => i.accomp).map(i => i.nom.charAt(0).toUpperCase() + i.nom.slice(1)).join(', ');
+const accompsDefaut = r => aUnPrevu(r) ? [PREVU] : [];
+function nomsAccomps(p) {
+  const r = recette(p.id);
+  return (p.accomps || []).map(a => a === PREVU ? (r ? nomPrevu(r) : '') : recette(a)?.titre).filter(Boolean);
 }
 function nomRepas(cle) { const [ij, rp] = cle.split('-'); return `${JOURS[ij]} ${rp.toLowerCase()}`; }
 
@@ -449,12 +463,15 @@ function vueRecette(id) {
   if (!r) return `<a class="btn retour" href="#/recettes">← Retour aux recettes</a><div class="vide"><p>Cette recette n'existe plus.</p></div>`;
   const pour = etat.portionsVues?.[id] || r.portions || 4;
   const ratio = r.portions ? pour / r.portions : 1;
-  const ingr = (r.ingredients || []).map(i => {
+  const ligneIngr = i => {
     const q = i.q != null ? i.q * ratio : null;
     const txt = libelleIngredient(q, i.u, i.nom, i.detail);
     const qt = q != null ? qteTexte(q, i.u) : '';
     return `<li>${qt ? `<span class="qte">${echap(qt)}</span>${echap(txt.slice(qt.length))}` : echap(txt)}</li>`;
-  }).join('');
+  };
+  const prevus = (r.ingredients || []).filter(i => i.accomp);
+  const ingr = (r.ingredients || []).filter(i => !i.accomp).map(ligneIngr).join('') +
+    (prevus.length ? `<li class="titre-accomp">Accompagnement (si vous le faites avec le plat)</li>${prevus.map(ligneIngr).join('')}` : '');
   const etapes = (r.etapes || []).map(e => `<li>${echap(e)}</li>`).join('');
   return `
     <a class="btn retour discret" href="#/recettes">← Retour aux recettes</a>
@@ -485,6 +502,7 @@ function vueRecette(id) {
       <section class="bloc"><h2>Ingrédients</h2><ul class="ingredients">${ingr || '<li>—</li>'}</ul></section>
       <section class="bloc"><h2>Préparation</h2><ol class="etapes">${etapes || '<li>—</li>'}</ol>
         ${r.notes ? `<div class="notes"><strong>💡 Astuce :</strong> ${echap(r.notes)}</div>` : ''}
+        ${r.categorie === 'Accompagnement' ? '<p class="aide">Quantités pour 1 personne : elles sont multipliées dans la liste de courses.</p>' : ''}
       </section>
     </div>`;
 }
@@ -500,7 +518,7 @@ function vueSemaine() {
         const r = recette(p.id);
         if (!r) return '';
         return `<button class="case pleine" data-action="plat" data-cle="${cle}" data-n="${n}">${r.photo ? imgRecette(r, '') : `<div class="mini-vide">${EMOJI[r.categorie] || '🍽️'}</div>`}
-            <span><span class="case-titre">${p.restes ? '♻️ Restes : ' : ''}${echap(r.titre)}</span><span class="case-pour">pour ${p.portions} personne${p.portions > 1 ? 's' : ''}</span></span></button>`;
+            <span><span class="case-titre">${p.restes ? '♻️ Restes : ' : ''}${echap(r.titre)}</span><span class="case-pour">pour ${p.portions} personne${p.portions > 1 ? 's' : ''}</span>${nomsAccomps(p).length ? `<span class="case-accomp">avec ${echap(nomsAccomps(p).join(', ').toLowerCase())}</span>` : ''}</span></button>`;
       }).join('');
       grille += `<div class="creneau"><div class="semaine-mobile-repas">${rp === 'Midi' ? '☀️ Midi' : '🌙 Soir'}</div>${cases}` +
         (plats.length
@@ -527,10 +545,18 @@ function vueSemaine() {
 /* Calcule la liste de courses à partir du menu */
 function calculerCourses() {
   const articles = {};
+  // chaque plat du menu, plus ses accompagnements choisis
+  const aCompter = [];
   for (const p of Object.values(etat.planning.repas).flat()) {
     const r = recette(p.id); if (!r) continue;
-    const ratio = r.portions ? p.portions / r.portions : 1;
+    const accomps = p.accomps || accompsDefaut(r);
+    aCompter.push({ r, portions: p.portions, sans: !accomps.includes(PREVU), titre: r.titre });
+    for (const a of accomps) if (a !== PREVU && recette(a)) aCompter.push({ r: recette(a), portions: p.portions, titre: recette(a).titre });
+  }
+  for (const { r, portions, sans } of aCompter) {
+    const ratio = r.portions ? portions / r.portions : 1;
     for (const i of r.ingredients || []) {
+      if (i.accomp && sans) continue;   // accompagnement prévu non retenu
       let q = i.q != null ? i.q * ratio : null, u = i.u || '';
       if (u === 'kg') { q = q != null ? q * 1000 : q; u = 'g'; }
       if (u === 'l') { q = q != null ? q * 1000 : q; u = 'ml'; }
@@ -644,7 +670,7 @@ function vueEdition(id) {
       <div class="ligne-3">
         <div class="champ"><label for="f-cat">Catégorie</label>
           <select id="f-cat">${CATEGORIES.map(c => `<option ${b.categorie === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-        <div class="champ"><label for="f-port">Pour combien de personnes</label>
+        <div class="champ"><label for="f-port">${b.categorie === 'Accompagnement' ? 'Pour combien de personnes (1 conseillé)' : 'Pour combien de personnes'}</label>
           <input type="number" id="f-port" min="1" max="50" value="${echap(b.portions || 4)}"></div>
         <div class="champ"><label>Temps (minutes)</label>
           <div style="display:flex;gap:.5rem"><input type="number" id="f-prep" min="0" placeholder="Prépa" value="${echap(b.tempsPrep)}" aria-label="Préparation en minutes">
@@ -698,6 +724,7 @@ function ligneIngredient(i, n) {
     <input type="text" class="detail-ingr" value="${echap(i.detail || '')}" placeholder="ex. : émincés" aria-label="Précision">
     <select class="rayon-ingr" aria-label="Rayon">${RAYONS.map(r => `<option ${i.rayon === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
     <button type="button" data-action="suppr-ingr" data-n="${n}" aria-label="Retirer cet ingrédient">✕</button>
+    <label class="accomp-ingr" title="Accompagnement prévu avec le plat, qu'on peut remplacer au menu"><input type="checkbox" class="acc-ingr" ${i.accomp ? 'checked' : ''}> accompagnement (facultatif)</label>
   </div>`;
 }
 /* Relit le formulaire dans le brouillon (avant de redessiner) */
@@ -710,7 +737,8 @@ function lireFormulaire() {
   b.tempsCuisson = parseInt($('#f-cuis').value) || '';
   b.ingredients = [...document.querySelectorAll('.ligne-ingr')].map(l => ({
     q: lireNombre($('.q-ingr', l).value), u: $('.u-ingr', l).value.trim(),
-    nom: $('.nom-ingr', l).value.trim(), detail: $('.detail-ingr', l).value.trim(), rayon: $('.rayon-ingr', l).value
+    nom: $('.nom-ingr', l).value.trim(), detail: $('.detail-ingr', l).value.trim(), rayon: $('.rayon-ingr', l).value,
+    ...($('.acc-ingr', l).checked ? { accomp: true } : {})
   }));
   b.etapes = $('#f-etapes').value.split('\n').map(s => s.replace(/^\s*\d+[.)-]\s*/, '').trim()).filter(Boolean);
   b.notes = $('#f-notes').value.trim();
@@ -860,13 +888,23 @@ function ouvrirPlat(cle, n) {
   const r = recette(p.id);
   ouvrirModale(`<h2>${nomRepas(cle)}</h2>
     <p style="font-size:1.3rem;font-family:Georgia,serif;font-weight:bold">${p.restes ? '♻️ Restes : ' : ''}${echap(r ? r.titre : 'Recette supprimée')}</p>
-    ${p.restes ? '<p class="aide">Ce sont les restes de la veille : ils sont déjà comptés dans les quantités achetées.</p>' : ''}
+    ${p.restes ? '<p class="aide">Ce sont des restes : le plat est déjà compté dans les quantités achetées. L'accompagnement, lui, se choisit ici.</p>' : ''}
     <div class="portions" style="margin-bottom:1rem">
       <button data-action="portions-case" data-cle="${cle}" data-n="${n}" data-delta="-1" aria-label="Une personne de moins">−</button>
       <span class="nb">${p.portions}</span>
       <button data-action="portions-case" data-cle="${cle}" data-n="${n}" data-delta="1" aria-label="Une personne de plus">+</button>
       <span class="lib">personne${p.portions > 1 ? 's' : ''}</span>
     </div>
+    ${r && r.categorie !== 'Accompagnement' ? (() => {
+      const choix = p.accomps || accompsDefaut(r);
+      const options = [...(aUnPrevu(r) ? [[PREVU, nomPrevu(r) + ' (avec le plat)']] : []), ...accompagnements().map(a => [a.id, a.titre])];
+      return `<h3 class="sous-titre">Accompagnement</h3>
+      <div class="puces-hab" style="margin-bottom:1rem">
+        <button class="puce-hab ${!choix.length ? 'choisi' : ''}" data-action="accomp" data-cle="${cle}" data-n="${n}" data-acc="">${!choix.length ? '✓ ' : ''}Aucun</button>
+        ${options.map(([id, nom]) => `<button class="puce-hab ${choix.includes(id) ? 'choisi' : ''}" data-action="accomp" data-cle="${cle}" data-n="${n}" data-acc="${echap(id)}">${choix.includes(id) ? '✓ ' : ''}${echap(nom)}</button>`).join('')}
+      </div>
+      ${!accompagnements().length ? '' : '<p class="aide">On peut en choisir plusieurs. Pour en créer un nouveau : ➕ Ajouter une recette, catégorie « Accompagnement ».</p>'}`;
+    })() : ''}
     <div class="rangee-btn" style="flex-direction:column">
       ${r ? `<a class="btn principal grand large" href="#/recette/${encodeURIComponent(r.id)}">📖 Voir la recette</a>` : ''}
       <button class="btn grand large" data-action="ajouter-plat" data-cle="${cle}">＋ Ajouter un autre plat à ce repas</button>
@@ -931,12 +969,21 @@ document.addEventListener('click', async e => {
       const a = etat.restesEnAttente; if (!a) { fermerModale(); break; }
       const cle = el.dataset.cle, part = Math.min(a.reste, convives(cle));
       const plats = [...platsDe(cle)], ex = plats.find(p => p.id === a.id && p.restes);
-      if (ex) ex.portions += part; else plats.push({ id: a.id, portions: part, restes: true, restesDe: a.de });
+      // les restes reprennent l'accompagnement du plat d'origine ; on peut le changer ensuite
+      const origine = platsDe(a.de).find(p => p.id === a.id && !p.restes);
+      if (ex) ex.portions += part; else plats.push({ id: a.id, portions: part, restes: true, restesDe: a.de, accomps: [...(origine?.accomps || [])] });
       etat.planning.repas[cle] = rangerPlats(plats);
       a.reste -= part; sauverPlanning(); redessinerEnGardantPosition();
       if (a.reste > 0) proposerRestes();
       else { etat.restesEnAttente = null; fermerModale(); toast(`♻️ Restes prévus : ${nomRepas(cle)}`); }
       break;
+    }
+    case 'accomp': {
+      const p = platsDe(el.dataset.cle)[Number(el.dataset.n)], r = recette(p.id), acc = el.dataset.acc;
+      let choix = [...(p.accomps || accompsDefaut(r))];
+      if (!acc) choix = [];
+      else if (choix.includes(acc)) choix = choix.filter(x => x !== acc); else choix.push(acc);
+      p.accomps = choix; sauverPlanning(); ouvrirPlat(el.dataset.cle, Number(el.dataset.n)); redessinerEnGardantPosition(); break;
     }
     case 'pas-de-restes': etat.restesEnAttente = null; fermerModale(); break;
     case 'retirer-plat': {
@@ -1048,7 +1095,11 @@ document.addEventListener('change', async e => {
     ecrireLocal('recettes-coches', etat.coches);
     el.closest('.article').classList.toggle('coche', el.checked);
   }
-  if (el.id === 'f-cat') { lireFormulaire(); redessinerEnGardantPosition(); }
+  if (el.id === 'f-cat') {
+    lireFormulaire();
+    if (el.value === 'Accompagnement' && !etat.brouillon.id) etat.brouillon.portions = 1;   // quantités pour 1 personne
+    redessinerEnGardantPosition();
+  }
   if (el.classList.contains('nom-ingr')) { // devine le rayon quand on tape le nom
     const sel = $('.rayon-ingr', el.closest('.ligne-ingr'));
     if (sel.value === 'Autre') sel.value = devinerRayon(el.value);

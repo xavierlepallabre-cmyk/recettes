@@ -1654,7 +1654,8 @@
         "u": "kg",
         "nom": "pommes de terre",
         "detail": "",
-        "rayon": "Fruits et légumes"
+        "rayon": "Fruits et légumes",
+        "accomp": true
       },
       {
         "q": 60,
@@ -1736,7 +1737,8 @@
         "u": "kg",
         "nom": "pommes de terre",
         "detail": "",
-        "rayon": "Fruits et légumes"
+        "rayon": "Fruits et légumes",
+        "accomp": true
       },
       {
         "q": 60,
@@ -1868,5 +1870,149 @@
     "notes": "Plat surgelé de chez Picard : au menu, choisir le nombre de personnes, la liste de courses compte un plat par personne.",
     "viande": "",
     "type": "Plat tout prêt"
+  },
+  {
+    "id": "acc-haricots-verts",
+    "titre": "Haricots verts",
+    "categorie": "Accompagnement",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "",
+    "type": "",
+    "ingredients": [
+      {
+        "q": 200,
+        "u": "g",
+        "nom": "haricots verts",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      }
+    ],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
+  },
+  {
+    "id": "acc-pates",
+    "titre": "Pâtes",
+    "categorie": "Accompagnement",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "",
+    "type": "",
+    "ingredients": [
+      {
+        "q": 100,
+        "u": "g",
+        "nom": "pâtes",
+        "detail": "",
+        "rayon": "Épicerie"
+      }
+    ],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
+  },
+  {
+    "id": "acc-riz",
+    "titre": "Riz",
+    "categorie": "Accompagnement",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "",
+    "type": "",
+    "ingredients": [
+      {
+        "q": 75,
+        "u": "g",
+        "nom": "riz",
+        "detail": "",
+        "rayon": "Épicerie"
+      }
+    ],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
+  },
+  {
+    "id": "acc-frites",
+    "titre": "Frites",
+    "categorie": "Accompagnement",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "",
+    "type": "",
+    "ingredients": [
+      {
+        "q": 200,
+        "u": "g",
+        "nom": "frites",
+        "detail": "",
+        "rayon": "Surgelés"
+      }
+    ],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
+  },
+  {
+    "id": "acc-salade",
+    "titre": "Salade",
+    "categorie": "Accompagnement",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "",
+    "type": "",
+    "ingredients": [
+      {
+        "q": 0.25,
+        "u": "",
+        "nom": "salade",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      }
+    ],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
+  },
+  {
+    "id": "acc-brocolis",
+    "titre": "Brocolis",
+    "categorie": "Accompagnement",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "",
+    "type": "",
+    "ingredients": [
+      {
+        "q": 200,
+        "u": "g",
+        "nom": "brocolis",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      }
+    ],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
   }
 ]
