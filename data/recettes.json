@@ -2014,5 +2014,31 @@
     "etapes": [],
     "notes": "",
     "histoire": ""
+  },
+  {
+    "id": "steak-de-boeuf-ceyd",
+    "titre": "Steak de boeuf",
+    "categorie": "Plat",
+    "portions": 2,
+    "tempsPrep": 2,
+    "tempsCuisson": 6,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "Bœuf",
+    "type": "",
+    "ingredients": [
+      {
+        "q": 2,
+        "u": "",
+        "nom": "Steak",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      }
+    ],
+    "etapes": [
+      ".."
+    ],
+    "notes": "",
+    "histoire": ""
   }
 ]
