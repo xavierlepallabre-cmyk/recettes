@@ -1,5 +1,5 @@
 {
-  "majLe": 1795937811012,
+  "majLe": 1795937831579,
   "repas": {
     "0-Soir": [
       {
@@ -23,6 +23,12 @@
         "portions": 2,
         "restes": true,
         "restesDe": "1-Midi"
+      }
+    ],
+    "1-Soir": [
+      {
+        "id": "goulasch-hongroise",
+        "portions": 3
       }
     ]
   },
