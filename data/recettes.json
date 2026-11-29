@@ -2040,5 +2040,21 @@
     ],
     "notes": "",
     "histoire": ""
+  },
+  {
+    "id": "pizza-congele-y1i3",
+    "titre": "Pizza congelé",
+    "categorie": "Plat",
+    "portions": 3,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "",
+    "type": "Plat au four",
+    "ingredients": [],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
   }
 ]
