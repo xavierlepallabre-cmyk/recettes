@@ -1,13 +1,6 @@
 {
-  "majLe": 1795935788692,
-  "repas": {
-    "0-Midi": [
-      {
-        "id": "raclette",
-        "portions": 3
-      }
-    ]
-  },
+  "majLe": 1795935792657,
+  "repas": {},
   "debut": "samedi",
   "achats": [],
   "ajouts": []
