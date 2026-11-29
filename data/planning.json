@@ -1,5 +1,5 @@
 {
-  "majLe": 1795938081478,
+  "majLe": 1795938768339,
   "repas": {
     "0-Soir": [
       {
@@ -117,7 +117,10 @@
     "Lessive",
     "Produit lave-vaisselle",
     "Sopalin",
-    "Papier toilette"
+    "Papier toilette",
+    "Packs d'eau"
   ],
-  "ajouts": []
+  "ajouts": [],
+  "pris": {},
+  "qtes": {}
 }
