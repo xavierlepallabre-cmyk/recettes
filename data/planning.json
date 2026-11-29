@@ -1,9 +1,13 @@
 {
-  "majLe": 1795937780059,
+  "majLe": 1795937811012,
   "repas": {
     "0-Soir": [
       {
         "id": "steak-de-boeuf-ceyd",
+        "portions": 3
+      },
+      {
+        "id": "acc-frites",
         "portions": 3
       }
     ],
