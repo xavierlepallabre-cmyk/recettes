@@ -641,7 +641,6 @@ function vuePanneaux() {
 }
 function vueCourses() {
   const articles = calculerCourses();
-  const nbRepas = Object.keys(etat.planning.repas).length;
   const tous = [...articles.map(a => ({ ...a, perso: false, ajoute: a.cle.startsWith('hab|') })), ...ajoutsListe().map(a => ({ cle: a.cle, nom: a.nom, rayon: 'Ajouté à la main', perso: true, ajoute: true }))];
   const restants = tous.filter(a => !pris()[a.cle]), dejaPris = tous.filter(a => pris()[a.cle]);
   const ligne = a => {
@@ -665,11 +664,11 @@ function vueCourses() {
     </div>`).join('');
 
   return `
-    <h1>Liste de courses</h1>
-    <p class="aide">${nbRepas ? `Pour ${nbRepas > 1 ? 'les ' + nbRepas + ' repas' : 'le repas'} du menu de la semaine. ` : ''}<span class="no-print">Touchez un article quand il est pris (au drive ou au magasin) : il sort de la liste.</span></p>
+    <h1>Liste des courses du ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+    <p class="aide no-print">Touchez un article quand il est pris (au drive ou au magasin) : il sort de la liste.</p>
     ${!tous.length ? `<div class="vide"><div class="gros">🛒</div><p>La liste est vide : choisissez des plats dans le menu de la semaine, ou touchez plus bas les produits à racheter.</p>
       <a class="btn principal grand" href="#/semaine">📅 Aller au menu de la semaine</a></div>`
-      : `<div class="compteur">${restants.length ? `🛒 <strong>${restants.length}</strong> article${restants.length > 1 ? 's' : ''} à prendre` : '🎉 Tout est pris !'}${dejaPris.length ? ` <span class="no-print">· ${dejaPris.length} déjà pris</span>` : ''}</div>
+      : `${!restants.length ? '<div class="compteur">🎉 Tout est pris !</div>' : ''}
         ${restants.length ? `<div class="bloc liste-courses">${html}</div>` : ''}
         ${dejaPris.length ? `<details class="deja-pris no-print"><summary>✓ Déjà pris (${dejaPris.length}) — touchez pour voir ou remettre dans la liste</summary>
           <div class="bloc">${dejaPris.map(ligne).join('')}
