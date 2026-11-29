@@ -21,6 +21,7 @@ const HABITUELS_DEFAUT = [
 ];
 const catalogue = () => etat.planning.habituels || HABITUELS_DEFAUT;
 const achats = () => etat.planning.achats || (etat.planning.achats = []);
+const pris = () => etat.planning.pris || (etat.planning.pris = {});
 const ajoutsListe = () => etat.planning.ajouts || (etat.planning.ajouts = []);
 const REPAS = ['Midi', 'Soir'];
 const CATEGORIES = ['Entrée', 'Plat', 'Dessert', 'Soupe', 'Apéritif', 'Accompagnement', 'Petit-déjeuner', 'Boisson', 'Autre'];
@@ -61,7 +62,7 @@ const MOTS_RAYONS = {
 const etat = {
   recettes: [],
   planning: { majLe: 0, repas: {} },   // repas["0-Midi"] = [{ id, portions }, …] (plusieurs plats par repas)
-  coches: {},                           // liste de courses : articles cochés (par appareil)
+  // articles déjà pris (drive, magasin) : dans etat.planning.pris, partagés entre appareils
   filtre: { texte: '', categorie: '', viande: '', type: '', restes: false },
   photosTemp: {},                       // photos fraîchement envoyées (avant mise en ligne)
   brouillon: null                       // recette en cours d'édition
@@ -258,7 +259,7 @@ async function charger() {
   const local = lireLocal('recettes-planning', null);
   const distant = planning && planning.repas ? planning : { majLe: 0, repas: {} };
   etat.planning = migrerPlanning(local && local.majLe > (distant.majLe || 0) ? local : distant);
-  etat.coches = lireLocal('recettes-coches', {});
+  ecrireLocal('recettes-coches', {});   // ancien système (cases cochées par appareil)
   // anciens articles ajoutés à la main (gardés sur l'appareil) → liste partagée
   const anciens = lireLocal('recettes-ajouts', []);
   if (anciens.length) { etat.planning.ajouts = [...ajoutsListe(), ...anciens]; ecrireLocal('recettes-ajouts', []); }
@@ -378,8 +379,27 @@ function sauverPlanning() {
     try {
       await ecrireFichierGh('data/planning.json', versBase64(JSON.stringify(etat.planning, null, 2) + '\n'), 'Menu de la semaine mis à jour');
     } catch (e) { console.warn(e); toast('Le menu est gardé sur cet ordinateur, mais pas encore envoyé en ligne.'); }
+    sauverPlanning._t = null;
   }, 2000);
 }
+/* Va chercher le menu et la liste à jour (ex. : ce qui a été pris au drive sur un autre appareil) */
+async function rechargerPlanning() {
+  if (sauverPlanning._t || rechargerPlanning._encours) return;
+  rechargerPlanning._encours = true;
+  try {
+    let distant = null;
+    if (estGestion()) { const f = await lireFichierGh('data/planning.json'); distant = f.contenu ? JSON.parse(f.contenu) : null; }
+    else distant = await chargerPublic('data/planning.json', null);
+    if (distant && distant.repas && (distant.majLe || 0) > (etat.planning.majLe || 0) && !sauverPlanning._t) {
+      etat.planning = migrerPlanning(distant);
+      ecrireLocal('recettes-planning', etat.planning);
+      const page = (location.hash || '').split('/')[1];
+      if ((page === 'courses' || page === 'semaine') && $('#modale').hidden) redessinerEnGardantPosition();
+    }
+  } catch (e) { console.warn(e); }
+  rechargerPlanning._encours = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') rechargerPlanning(); });
 
 /* ---------------- Modale ---------------- */
 function ouvrirModale(html) {
@@ -579,7 +599,7 @@ function calculerCourses() {
   return Object.values(articles).map(a => {
     const morceaux = Object.entries(a.parts).sort((x, y) => ordreU(x[0]) - ordreU(y[0])).map(([u, q]) => {
       // Arrondi « magasin » : on arrondit toujours au-dessus
-      if (u === 'g' || u === 'ml') q = q > 100 ? Math.ceil(q / 10 - 1e-9) * 10 : Math.ceil(q - 1e-9);
+      if (u === 'g' || u === 'ml') q = q > 100 ? Math.ceil(q / 10 - 1e-9) * 10 : q > 20 ? Math.ceil(q / 5 - 1e-9) * 5 : Math.ceil(q - 1e-9);
       else if (u === 'c. à soupe' || u === 'c. à café') q = Math.ceil(q * 2 - 1e-9) / 2;
       else q = Math.ceil(q - 0.05);
       if (u === 'g' && q >= 1000) { q /= 1000; u = 'kg'; }
@@ -589,9 +609,15 @@ function calculerCourses() {
     });
     let texteQ = '', nom = a.nom;
     if (morceaux.length) {
-      texteQ = morceaux.map(m => qteTexte(m.q, m.u)).join(' + ');
-      const seulCompte = morceaux.length === 1 && !morceaux[0].u;
-      nom = seulCompte ? (morceaux[0].q > 1 ? pluriel(a.nom) : singulier(a.nom)) : avecDe(a.nom);
+      const avecUnite = morceaux.filter(m => m.u), compte = morceaux.find(m => !m.u);
+      if (avecUnite.length && compte) {
+        // ex. « 1 kg de pommes de terre + 1 pomme de terre »
+        texteQ = avecUnite.map(m => qteTexte(m.q, m.u)).join(' + ');
+        nom = avecDe(pluriel(a.nom)) + ' + ' + afficherNombre(compte.q) + ' ' + (compte.q > 1 ? pluriel(a.nom) : singulier(a.nom));
+      } else {
+        texteQ = morceaux.map(m => qteTexte(m.q, m.u)).join(' + ');
+        nom = compte ? (compte.q > 1 ? pluriel(a.nom) : singulier(a.nom)) : avecDe(a.nom);
+      }
       if (a.sansQte) nom += ' (+ un peu)';
     } else nom = a.nom;
     return { cle: a.cle, rayon: a.rayon, texteQ, nom: nom.trim(), tri: normaliser(a.nom), sources: [...a.sources] };
@@ -612,36 +638,42 @@ function vuePanneaux() {
 function vueCourses() {
   const articles = calculerCourses();
   const nbRepas = Object.keys(etat.planning.repas).length;
-  const parRayon = {};
-  for (const a of articles) (parRayon[a.rayon] = parRayon[a.rayon] || []).push(a);
-  const ligne = (a, perso) => {
-    const c = !!etat.coches[a.cle];
+  const tous = [...articles.map(a => ({ ...a, perso: false })), ...ajoutsListe().map(a => ({ cle: a.cle, nom: a.nom, rayon: 'Ajouté à la main', perso: true }))];
+  const restants = tous.filter(a => !pris()[a.cle]), dejaPris = tous.filter(a => pris()[a.cle]);
+  const ligne = a => {
+    const c = !!pris()[a.cle];
     return `<label class="article ${c ? 'coche' : ''}">
-      <input type="checkbox" data-action="cocher" data-cle="${echap(a.cle)}" ${c ? 'checked' : ''}>
+      <input type="checkbox" data-action="cocher" data-cle="${echap(a.cle)}" ${c ? 'checked' : ''} aria-label="${c ? 'Remettre dans la liste' : 'Pris'}">
       <span class="art-texte"><span class="art-nom">${a.texteQ ? `<strong>${echap(a.texteQ)}</strong> ` : ''}${echap(a.nom)}</span>
-      ${a.sources && a.sources.length ? `<span class="art-src">pour : ${echap(a.sources.join(', '))}</span>` : ''}</span>
-      ${perso ? `<button class="suppr" data-action="suppr-ajout" data-cle="${echap(a.cle)}" aria-label="Retirer">✕</button>` : ''}
+      ${!c && a.sources && a.sources.length ? `<span class="art-src">pour : ${echap(a.sources.join(', '))}</span>` : ''}</span>
+      ${a.perso && !c ? `<button class="suppr" data-action="suppr-ajout" data-cle="${echap(a.cle)}" aria-label="Retirer">✕</button>` : ''}
     </label>`;
   };
-  let html = RAYONS_LISTE().filter(r => parRayon[r]).map(r => `
+  const parRayon = {};
+  for (const a of restants) (parRayon[a.rayon] = parRayon[a.rayon] || []).push(a);
+  const html = [...RAYONS_LISTE(), 'Ajouté à la main'].filter(r => parRayon[r]).map(r => `
     <div class="rayon"><h3>${echap(r)}</h3>
-      ${parRayon[r].sort((a, b) => (a.tri || a.nom).localeCompare(b.tri || b.nom, 'fr')).map(a => ligne(a)).join('')}
+      ${parRayon[r].sort((a, b) => (a.tri || a.nom).localeCompare(b.tri || b.nom, 'fr')).map(ligne).join('')}
     </div>`).join('');
-  if (ajoutsListe().length) html += `<div class="rayon"><h3>Ajouté à la main</h3>${ajoutsListe().map(a => ligne({ cle: a.cle, nom: a.nom }, true)).join('')}</div>`;
 
   return `
     <h1>Liste de courses</h1>
-    <p class="aide">${nbRepas ? `Pour ${nbRepas > 1 ? 'les ' + nbRepas + ' repas' : 'le repas'} du menu de la semaine. ` : ''}Cochez au fur et à mesure dans le magasin.</p>
-    ${!articles.length && !ajoutsListe().length ? `<div class="vide"><div class="gros">🛒</div><p>La liste est vide : choisissez des plats dans le menu de la semaine, ou touchez plus bas les produits à racheter.</p>
-      <a class="btn principal grand" href="#/semaine">📅 Aller au menu de la semaine</a></div>` : `<div class="bloc liste-courses">${html}</div>`}
+    <p class="aide">${nbRepas ? `Pour ${nbRepas > 1 ? 'les ' + nbRepas + ' repas' : 'le repas'} du menu de la semaine. ` : ''}<span class="no-print">Touchez un article quand il est pris (au drive ou au magasin) : il sort de la liste.</span></p>
+    ${!tous.length ? `<div class="vide"><div class="gros">🛒</div><p>La liste est vide : choisissez des plats dans le menu de la semaine, ou touchez plus bas les produits à racheter.</p>
+      <a class="btn principal grand" href="#/semaine">📅 Aller au menu de la semaine</a></div>`
+      : `<div class="compteur">${restants.length ? `🛒 <strong>${restants.length}</strong> article${restants.length > 1 ? 's' : ''} à prendre` : '🎉 Tout est pris !'}${dejaPris.length ? ` <span class="no-print">· ${dejaPris.length} déjà pris</span>` : ''}</div>
+        ${restants.length ? `<div class="bloc liste-courses">${html}</div>` : ''}
+        ${dejaPris.length ? `<details class="deja-pris no-print"><summary>✓ Déjà pris (${dejaPris.length}) — touchez pour voir ou remettre dans la liste</summary>
+          <div class="bloc">${dejaPris.map(ligne).join('')}
+          <div class="rangee-btn"><button class="btn discret" data-action="decocher">Tout remettre dans la liste</button></div></div></details>` : ''}`}
     <form class="ajout-article no-print" data-action="ajout-article">
       <input type="text" id="nouvel-article" placeholder="Ajouter autre chose (ex. : piles)" aria-label="Ajouter un article">
       <button class="btn principal" type="submit">Ajouter</button>
     </form>
     <div class="rangee-btn">
-      <button class="btn principal grand" data-action="imprimer">🖨️ Imprimer la liste</button>
+      <button class="btn principal grand" data-action="imprimer">🖨️ Imprimer ${dejaPris.length ? 'ce qui reste' : 'la liste'}</button>
       <button class="btn grand" data-action="partager-courses">📤 Envoyer sur un téléphone</button>
-      ${Object.keys(etat.coches).length ? `<button class="btn grand discret" data-action="decocher">Tout décocher</button>` : ''}
+      <button class="btn grand discret" data-action="actualiser">🔄 Actualiser</button>
       ${achats().length || ajoutsListe().length ? `<button class="btn grand danger" data-action="vider-liste">Retirer les produits ajoutés</button>` : ''}
     </div>
     ${vuePanneaux()}`;
@@ -867,7 +899,10 @@ function afficher() {
 }
 function redessinerEnGardantPosition() { const y = window.scrollY; afficher(); window.scrollTo(0, y); }
 
-window.addEventListener('hashchange', () => { fermerModale(); afficher(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => {
+  fermerModale(); afficher(); window.scrollTo(0, 0);
+  if (/^#\/(courses|semaine)/.test(location.hash)) rechargerPlanning();
+});
 
 /* ----- Choisir un plat pour une case du menu ----- */
 function ouvrirChoixPlat(cle, texte = '', n = '') {
@@ -1016,11 +1051,11 @@ document.addEventListener('click', async e => {
     case 'vider-semaine':
       confirmer('Effacer le menu ?', 'Tous les plats de la semaine seront enlevés, ainsi que les produits ajoutés à la liste de courses. Les recettes, elles, ne sont pas supprimées.', 'Oui, effacer le menu', () => {
         etat.planning.repas = {}; etat.planning.achats = []; etat.planning.ajouts = [];
-        etat.coches = {}; ecrireLocal('recettes-coches', {}); sauverPlanning(); afficher();
+        etat.planning.pris = {}; sauverPlanning(); afficher();
       }, true); break;
     case 'vider-liste':
       confirmer('Retirer les produits ajoutés ?', 'Les produits du quotidien, les courses habituelles et les articles ajoutés à la main seront retirés de la liste. Le menu de la semaine ne change pas.', 'Oui, les retirer', () => {
-        etat.planning.achats = []; etat.planning.ajouts = []; sauverPlanning(); redessinerEnGardantPosition();
+        etat.planning.achats = []; etat.planning.ajouts = []; etat.planning.pris = {}; sauverPlanning(); redessinerEnGardantPosition();
       }, true); break;
     case 'hab': {
       const nom = el.dataset.nom, liste = achats(), i = liste.indexOf(nom);
@@ -1045,7 +1080,8 @@ document.addEventListener('click', async e => {
       etat.planning.achats = achats().filter(n => tous.has(n));
       sauverPlanning(); fermerModale(); redessinerEnGardantPosition(); toast('Listes enregistrées.'); break;
     }
-    case 'decocher': etat.coches = {}; ecrireLocal('recettes-coches', {}); redessinerEnGardantPosition(); break;
+    case 'decocher': etat.planning.pris = {}; sauverPlanning(); redessinerEnGardantPosition(); break;
+    case 'actualiser': attente(true, 'Mise à jour…'); await rechargerPlanning(); attente(false); afficher(); toast('Liste à jour.'); break;
     case 'suppr-ajout': e.preventDefault(); etat.planning.ajouts = ajoutsListe().filter(x => x.cle !== el.dataset.cle); sauverPlanning(); redessinerEnGardantPosition(); break;
     case 'partager-courses': partagerCourses(); break;
     case 'supprimer-recette': {
@@ -1091,9 +1127,11 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.dataset.action === 'cocher') {
-    if (el.checked) etat.coches[el.dataset.cle] = 1; else delete etat.coches[el.dataset.cle];
-    ecrireLocal('recettes-coches', etat.coches);
+    if (el.checked) pris()[el.dataset.cle] = 1; else delete pris()[el.dataset.cle];
+    sauverPlanning();
     el.closest('.article').classList.toggle('coche', el.checked);
+    // l'article sort de la liste (ou y revient) après un court instant, pour voir ce qu'on a touché
+    clearTimeout(etat._tCoche); etat._tCoche = setTimeout(redessinerEnGardantPosition, 450);
   }
   if (el.id === 'f-cat') {
     lireFormulaire();
@@ -1150,10 +1188,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal
 async function partagerCourses() {
   const articles = calculerCourses();
   const parRayon = {};
-  for (const a of articles) if (!etat.coches[a.cle]) (parRayon[a.rayon] = parRayon[a.rayon] || []).push(a);
+  for (const a of articles) if (!pris()[a.cle]) (parRayon[a.rayon] = parRayon[a.rayon] || []).push(a);
   let texte = '🛒 Liste de courses\n';
   for (const r of RAYONS_LISTE()) if (parRayon[r]) texte += `\n${r.toUpperCase()}\n` + parRayon[r].map(a => `- ${a.texteQ ? a.texteQ + ' ' : ''}${a.nom}`).join('\n') + '\n';
-  const perso = ajoutsListe().filter(a => !etat.coches[a.cle]);
+  const perso = ajoutsListe().filter(a => !pris()[a.cle]);
   if (perso.length) texte += '\nAUTRES\n' + perso.map(a => '- ' + a.nom).join('\n') + '\n';
   if (navigator.share) { try { await navigator.share({ title: 'Liste de courses', text: texte }); } catch { } return; }
   try { await navigator.clipboard.writeText(texte); toast('📋 Liste copiée : collez-la dans un SMS ou un e-mail.', 4500); }

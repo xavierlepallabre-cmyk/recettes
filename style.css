@@ -193,6 +193,10 @@ h2.rubrique span { font-family: system-ui, sans-serif; font-size: .8rem; backgro
 .puce-hab { border: 2px solid var(--ligne); background: var(--fond); border-radius: 999px; padding: .5rem 1rem; min-height: 46px; font-weight: 600; cursor: pointer; }
 .puce-hab:hover { border-color: var(--accent); }
 .puce-hab.choisi { background: var(--vert); border-color: var(--vert); color: #fff; }
+.compteur { font-size: 1.15rem; margin: .3rem 0 .8rem; }
+.deja-pris { margin-top: 1rem; }
+.deja-pris summary { cursor: pointer; font-weight: 700; color: var(--vert); padding: .8rem 1rem; background: var(--vert-clair); border-radius: 12px; min-height: 48px; }
+.deja-pris .bloc { margin-top: .5rem; }
 .ajout-article { display: flex; gap: .6rem; margin: 1rem 0; }
 .ajout-article input { flex: 1; }
 
