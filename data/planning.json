@@ -1,5 +1,5 @@
 {
-  "majLe": 1795938775064,
+  "majLe": 1795938790077,
   "repas": {
     "0-Soir": [
       {
@@ -121,7 +121,9 @@
     "Packs d'eau"
   ],
   "ajouts": [],
-  "pris": {},
+  "pris": {
+    "frite": 1
+  },
   "qtes": {
     "hab|pack d'eau": 3,
     "hab|glace nael": 2
