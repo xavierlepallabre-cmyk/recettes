@@ -1,5 +1,5 @@
 {
-  "majLe": 1795937971213,
+  "majLe": 1795937975098,
   "repas": {
     "0-Soir": [
       {
@@ -75,6 +75,14 @@
       {
         "id": "roti-porc",
         "portions": 3
+      }
+    ],
+    "6-Soir": [
+      {
+        "id": "roti-porc",
+        "portions": 3,
+        "restes": true,
+        "restesDe": "5-Soir"
       }
     ]
   },
