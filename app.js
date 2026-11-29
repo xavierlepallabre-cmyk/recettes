@@ -16,12 +16,16 @@ const HABITUELS_DEFAUT = [
     { titre: 'Salle de bain', items: ['Gel douche papa', 'Gel douche maman', 'Gel douche Naël', 'Dentifrice papa', 'Dentifrice maman', 'Dentifrice Naël', 'Shampoing maman'] }
   ] },
   { id: 'habituels', titre: 'Courses habituelles', icone: '🥛', groupes: [
-    { titre: '', items: ['Café', 'Plats Picard', 'Gâteaux goûter Naël (Savane, BN…)', 'Kinder Joy', 'Kinder Chocobon', 'Glace Naël', 'Yaourts papa', 'Yaourts maman', 'Yaourts Naël', 'Beurre', 'Sel', 'Poivre'] }
+    { titre: '', items: ['Café', "Packs d'eau", 'Plats Picard', 'Gâteaux goûter Naël (Savane, BN…)', 'Kinder Joy', 'Kinder Chocobon', 'Glace Naël', 'Yaourts papa', 'Yaourts maman', 'Yaourts Naël', 'Beurre', 'Sel', 'Poivre'] }
   ] }
 ];
 const catalogue = () => etat.planning.habituels || HABITUELS_DEFAUT;
 const achats = () => etat.planning.achats || (etat.planning.achats = []);
 const pris = () => etat.planning.pris || (etat.planning.pris = {});
+/* quantité des produits ajoutés (quotidien, habituels, à la main) : 1 par défaut */
+const qtes = () => etat.planning.qtes || (etat.planning.qtes = {});
+const qteAjout = cle => qtes()[cle] || 1;
+const avecQte = (cle, nom) => (qteAjout(cle) > 1 ? qteAjout(cle) + ' × ' : '') + nom;
 const ajoutsListe = () => etat.planning.ajouts || (etat.planning.ajouts = []);
 const REPAS = ['Midi', 'Soir'];
 const CATEGORIES = ['Entrée', 'Plat', 'Dessert', 'Soupe', 'Apéritif', 'Accompagnement', 'Petit-déjeuner', 'Boisson', 'Autre'];
@@ -638,14 +642,18 @@ function vuePanneaux() {
 function vueCourses() {
   const articles = calculerCourses();
   const nbRepas = Object.keys(etat.planning.repas).length;
-  const tous = [...articles.map(a => ({ ...a, perso: false })), ...ajoutsListe().map(a => ({ cle: a.cle, nom: a.nom, rayon: 'Ajouté à la main', perso: true }))];
+  const tous = [...articles.map(a => ({ ...a, perso: false, ajoute: a.cle.startsWith('hab|') })), ...ajoutsListe().map(a => ({ cle: a.cle, nom: a.nom, rayon: 'Ajouté à la main', perso: true, ajoute: true }))];
   const restants = tous.filter(a => !pris()[a.cle]), dejaPris = tous.filter(a => pris()[a.cle]);
   const ligne = a => {
     const c = !!pris()[a.cle];
     return `<label class="article ${c ? 'coche' : ''}">
       <input type="checkbox" data-action="cocher" data-cle="${echap(a.cle)}" ${c ? 'checked' : ''} aria-label="${c ? 'Remettre dans la liste' : 'Pris'}">
-      <span class="art-texte"><span class="art-nom">${a.texteQ ? `<strong>${echap(a.texteQ)}</strong> ` : ''}${echap(a.nom)}</span>
+      <span class="art-texte"><span class="art-nom">${a.ajoute && qteAjout(a.cle) > 1 ? `<strong class="q-impr">${qteAjout(a.cle)} ×</strong> ` : ''}${a.texteQ ? `<strong>${echap(a.texteQ)}</strong> ` : ''}${echap(a.nom)}</span>
       ${!c && a.sources && a.sources.length ? `<span class="art-src">pour : ${echap(a.sources.join(', '))}</span>` : ''}</span>
+      ${a.ajoute && !c ? `<span class="qte-mini no-print">
+        <button data-action="qte-ajout" data-cle="${echap(a.cle)}" data-delta="-1" aria-label="Un de moins">−</button>
+        <b>${qteAjout(a.cle)}</b>
+        <button data-action="qte-ajout" data-cle="${echap(a.cle)}" data-delta="1" aria-label="Un de plus">+</button></span>` : ''}
       ${a.perso && !c ? `<button class="suppr" data-action="suppr-ajout" data-cle="${echap(a.cle)}" aria-label="Retirer">✕</button>` : ''}
     </label>`;
   };
@@ -1050,12 +1058,12 @@ document.addEventListener('click', async e => {
     }
     case 'vider-semaine':
       confirmer('Effacer le menu ?', 'Tous les plats de la semaine seront enlevés, ainsi que les produits ajoutés à la liste de courses. Les recettes, elles, ne sont pas supprimées.', 'Oui, effacer le menu', () => {
-        etat.planning.repas = {}; etat.planning.achats = []; etat.planning.ajouts = [];
+        etat.planning.repas = {}; etat.planning.achats = []; etat.planning.ajouts = []; etat.planning.qtes = {};
         etat.planning.pris = {}; sauverPlanning(); afficher();
       }, true); break;
     case 'vider-liste':
       confirmer('Retirer les produits ajoutés ?', 'Les produits du quotidien, les courses habituelles et les articles ajoutés à la main seront retirés de la liste. Le menu de la semaine ne change pas.', 'Oui, les retirer', () => {
-        etat.planning.achats = []; etat.planning.ajouts = []; etat.planning.pris = {}; sauverPlanning(); redessinerEnGardantPosition();
+        etat.planning.achats = []; etat.planning.ajouts = []; etat.planning.pris = {}; etat.planning.qtes = {}; sauverPlanning(); redessinerEnGardantPosition();
       }, true); break;
     case 'hab': {
       const nom = el.dataset.nom, liste = achats(), i = liste.indexOf(nom);
@@ -1081,6 +1089,12 @@ document.addEventListener('click', async e => {
       sauverPlanning(); fermerModale(); redessinerEnGardantPosition(); toast('Listes enregistrées.'); break;
     }
     case 'decocher': etat.planning.pris = {}; sauverPlanning(); redessinerEnGardantPosition(); break;
+    case 'qte-ajout': {
+      e.preventDefault();   // ne pas cocher l'article en touchant − ou +
+      const cle = el.dataset.cle, n = Math.max(1, Math.min(99, qteAjout(cle) + Number(el.dataset.delta)));
+      if (n === 1) delete qtes()[cle]; else qtes()[cle] = n;
+      sauverPlanning(); redessinerEnGardantPosition(); break;
+    }
     case 'actualiser': attente(true, 'Mise à jour…'); await rechargerPlanning(); attente(false); afficher(); toast('Liste à jour.'); break;
     case 'suppr-ajout': e.preventDefault(); etat.planning.ajouts = ajoutsListe().filter(x => x.cle !== el.dataset.cle); sauverPlanning(); redessinerEnGardantPosition(); break;
     case 'partager-courses': partagerCourses(); break;
@@ -1190,9 +1204,9 @@ async function partagerCourses() {
   const parRayon = {};
   for (const a of articles) if (!pris()[a.cle]) (parRayon[a.rayon] = parRayon[a.rayon] || []).push(a);
   let texte = '🛒 Liste de courses\n';
-  for (const r of RAYONS_LISTE()) if (parRayon[r]) texte += `\n${r.toUpperCase()}\n` + parRayon[r].map(a => `- ${a.texteQ ? a.texteQ + ' ' : ''}${a.nom}`).join('\n') + '\n';
+  for (const r of RAYONS_LISTE()) if (parRayon[r]) texte += `\n${r.toUpperCase()}\n` + parRayon[r].map(a => `- ${a.cle.startsWith('hab|') ? avecQte(a.cle, a.nom) : (a.texteQ ? a.texteQ + ' ' : '') + a.nom}`).join('\n') + '\n';
   const perso = ajoutsListe().filter(a => !pris()[a.cle]);
-  if (perso.length) texte += '\nAUTRES\n' + perso.map(a => '- ' + a.nom).join('\n') + '\n';
+  if (perso.length) texte += '\nAUTRES\n' + perso.map(a => '- ' + avecQte(a.cle, a.nom)).join('\n') + '\n';
   if (navigator.share) { try { await navigator.share({ title: 'Liste de courses', text: texte }); } catch { } return; }
   try { await navigator.clipboard.writeText(texte); toast('📋 Liste copiée : collez-la dans un SMS ou un e-mail.', 4500); }
   catch { ouvrirModale(`<h2>Liste de courses</h2><textarea rows="15">${echap(texte)}</textarea>`); }

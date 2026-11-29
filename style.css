@@ -185,6 +185,10 @@ h2.rubrique span { font-family: system-ui, sans-serif; font-size: .8rem; backgro
 .article .art-nom { font-weight: 600; }
 .article .art-src { display: block; color: var(--doux); font-size: .8rem; }
 .article.coche .art-texte { text-decoration: line-through; color: var(--doux); }
+.qte-mini { margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+.qte-mini button { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--accent-clair); color: var(--accent-fonce); font-size: 1.3rem; font-weight: bold; cursor: pointer; line-height: 1; }
+.qte-mini b { min-width: 1.4em; text-align: center; }
+.qte-mini + .suppr { margin-left: .2rem; }
 .article .suppr { margin-left: auto; border: none; background: none; color: var(--doux); font-size: 1.3rem; cursor: pointer; padding: 0 .4rem; }
 .panneau { background: var(--carte); border-radius: var(--rayon); padding: 1.2rem 1.4rem; box-shadow: var(--ombre); margin-top: 1.5rem; }
 .panneau h2 { margin-bottom: .3rem; }
@@ -256,7 +260,7 @@ textarea { min-height: 8rem; resize: vertical; }
 .encart { background: var(--vert-clair); border-left: 5px solid var(--vert); padding: 1rem 1.2rem; border-radius: 8px; margin: 1rem 0; }
 .encart.alerte { background: #FDECEA; border-color: var(--rouge); }
 
-.imprime-seul, .pour-imp { display: none; }
+.imprime-seul, .pour-imp, .q-impr { display: none; }
 
 /* ===== Téléphone ===== */
 @media (max-width: 760px) {
@@ -318,7 +322,7 @@ textarea { min-height: 8rem; resize: vertical; }
   body { background: #fff; }
   .no-print, .entete, .nav-bas, .pied, .modale, .toast, .attente, .btn, .portions button, .rangee-btn, .retour, .puces, .recherche, .ajout-article, .suppr { display: none !important; }
   .imprime-seul { display: block; }
-  .pour-imp { display: inline; }
+  .pour-imp, .q-impr { display: inline; }
   main { padding: 0; max-width: none; }
   .bloc, .carte, .formulaire { box-shadow: none; }
   .bloc { border: 1px solid #ccc; padding: .8rem 1rem; }
