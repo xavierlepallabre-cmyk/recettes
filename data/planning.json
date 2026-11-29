@@ -1,5 +1,5 @@
 {
-  "majLe": 1795937995513,
+  "majLe": 1795938010063,
   "repas": {
     "0-Soir": [
       {
@@ -91,6 +91,12 @@
       {
         "id": "acc-pates",
         "portions": 3
+      }
+    ],
+    "6-Midi": [
+      {
+        "id": "acc-salade",
+        "portions": 2
       }
     ]
   },
