@@ -2056,5 +2056,21 @@
     "etapes": [],
     "notes": "",
     "histoire": ""
+  },
+  {
+    "id": "fondant-au-chocolat-uln0",
+    "titre": "Fondant au chocolat",
+    "categorie": "Dessert",
+    "portions": 8,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "photos/fondant-au-chocolat-uln0-mx2tjqsw.jpg",
+    "photoLivre": "photos/livre/fondant-au-chocolat-uln0-mx2tjqsw.jpg",
+    "viande": "",
+    "type": "Gâteau",
+    "ingredients": [],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
   }
 ]
