@@ -156,6 +156,7 @@ h2.rubrique span { font-family: system-ui, sans-serif; font-size: .8rem; backgro
 .case img, .case .mini-vide { width: 72px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: var(--accent-clair); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
 .case .case-titre { font-weight: 700; display: block; }
 .case .case-pour { color: var(--doux); font-size: .85rem; }
+.case .case-congel { display: block; color: #2B6CB0; font-size: .8rem; font-weight: 600; }
 .case .case-accomp { display: block; color: var(--vert); font-size: .8rem; font-weight: 600; }
 .sous-titre { font-size: 1.05rem; margin: .4rem 0 .5rem; }
 .ingredients li.titre-accomp { font-weight: 700; color: var(--doux); font-size: .9rem; border-bottom: none; padding-top: 1rem; }

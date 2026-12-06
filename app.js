@@ -544,7 +544,7 @@ function vueSemaine() {
         const r = recette(p.id);
         if (!r) return '';
         return `<button class="case pleine" data-action="plat" data-cle="${cle}" data-n="${n}">${r.photo ? imgRecette(r, '') : `<div class="mini-vide">${EMOJI[r.categorie] || '🍽️'}</div>`}
-            <span><span class="case-titre">${p.restes ? '♻️ Restes : ' : ''}${echap(r.titre)}</span><span class="case-pour">pour ${p.portions} personne${p.portions > 1 ? 's' : ''}</span>${nomsAccomps(p).length ? `<span class="case-accomp">avec ${echap(nomsAccomps(p).join(', ').toLowerCase())}</span>` : ''}</span></button>`;
+            <span><span class="case-titre">${p.restes ? '♻️ Restes : ' : ''}${echap(r.titre)}</span><span class="case-pour">pour ${p.portions} personne${p.portions > 1 ? 's' : ''}</span>${p.congel ? '<span class="case-congel">🧊 du congélateur</span>' : ''}${nomsAccomps(p).length ? `<span class="case-accomp">avec ${echap(nomsAccomps(p).join(', ').toLowerCase())}</span>` : ''}</span></button>`;
       }).join('');
       grille += `<div class="creneau"><div class="semaine-mobile-repas">${rp === 'Midi' ? '☀️ Midi' : '🌙 Soir'}</div>${cases}` +
         (plats.length
@@ -576,7 +576,8 @@ function calculerCourses() {
   for (const p of Object.values(etat.planning.repas).flat()) {
     const r = recette(p.id); if (!r) continue;
     const accomps = p.accomps || accompsDefaut(r);
-    aCompter.push({ r, portions: p.portions, sans: !accomps.includes(PREVU), titre: r.titre });
+    // plat sorti du congélateur : rien à acheter pour lui (ses accompagnements choisis restent comptés)
+    if (!p.congel) aCompter.push({ r, portions: p.portions, sans: !accomps.includes(PREVU), titre: r.titre });
     for (const a of accomps) if (a !== PREVU && recette(a)) aCompter.push({ r: recette(a), portions: p.portions, titre: recette(a).titre });
   }
   for (const { r, portions, sans } of aCompter) {
@@ -932,7 +933,7 @@ function ouvrirPlat(cle, n) {
   if (!p) return ouvrirChoixPlat(cle);
   const r = recette(p.id);
   ouvrirModale(`<h2>${nomRepas(cle)}</h2>
-    <p style="font-size:1.3rem;font-family:Georgia,serif;font-weight:bold">${p.restes ? '♻️ Restes : ' : ''}${echap(r ? r.titre : 'Recette supprimée')}</p>
+    <p style="font-size:1.3rem;font-weight:600">${p.restes ? '♻️ Restes : ' : ''}${echap(r ? r.titre : 'Recette supprimée')}</p>
     ${p.restes ? '<p class="aide">Ce sont des restes : le plat est déjà compté dans les quantités achetées. L\'accompagnement, lui, se choisit ici.</p>' : ''}
     <div class="portions" style="margin-bottom:1rem">
       <button data-action="portions-case" data-cle="${cle}" data-n="${n}" data-delta="-1" aria-label="Une personne de moins">−</button>
@@ -952,6 +953,7 @@ function ouvrirPlat(cle, n) {
     })() : ''}
     <div class="rangee-btn" style="flex-direction:column">
       ${r ? `<a class="btn principal grand large" href="#/recette/${encodeURIComponent(r.id)}">📖 Voir la recette</a>` : ''}
+      ${r && !p.restes ? `<button class="btn grand large ${p.congel ? 'vert' : ''}" data-action="congel" data-cle="${cle}" data-n="${n}" aria-pressed="${!!p.congel}">🧊 ${p.congel ? 'Vient du congélateur : oui (rien à acheter)' : 'Ce plat vient du congélateur'}</button>` : ''}
       <button class="btn grand large" data-action="ajouter-plat" data-cle="${cle}">＋ Ajouter un autre plat à ce repas</button>
       <button class="btn grand large" data-action="changer-plat" data-cle="${cle}" data-n="${n}">🔄 Remplacer par un autre plat</button>
       <button class="btn grand large danger" data-action="retirer-plat" data-cle="${cle}" data-n="${n}">Enlever ce plat du menu</button>
@@ -1031,6 +1033,21 @@ document.addEventListener('click', async e => {
       p.accomps = choix; sauverPlanning(); ouvrirPlat(el.dataset.cle, Number(el.dataset.n)); redessinerEnGardantPosition(); break;
     }
     case 'pas-de-restes': etat.restesEnAttente = null; fermerModale(); break;
+    case 'congel': {
+      const cle = el.dataset.cle, n = Number(el.dataset.n), p = platsDe(cle)[n];
+      p.congel = !p.congel;
+      if (p.congel) {
+        // rien n'est cuisiné : on retire les restes qui avaient été prévus à partir de ce plat
+        let retires = 0;
+        for (const [k, ps] of Object.entries(etat.planning.repas)) {
+          const garde = ps.filter(x => !(x.restes && x.id === p.id && x.restesDe === cle));
+          retires += ps.length - garde.length;
+          if (garde.length) etat.planning.repas[k] = garde; else delete etat.planning.repas[k];
+        }
+        toast(retires ? '🧊 Du congélateur : rien à acheter. Les restes prévus ont été retirés.' : '🧊 Du congélateur : rien à acheter pour ce plat.', 3500);
+      }
+      sauverPlanning(); ouvrirPlat(cle, platsDe(cle).indexOf(p)); redessinerEnGardantPosition(); break;
+    }
     case 'retirer-plat': {
       const cle = el.dataset.cle, retire = platsDe(cle)[Number(el.dataset.n)];
       const plats = platsDe(cle).filter((_, i) => i !== Number(el.dataset.n));
