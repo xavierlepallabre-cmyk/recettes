@@ -1,5 +1,5 @@
 {
-  "majLe": 1796556646437,
+  "majLe": 1796556649312,
   "repas": {
     "0-Midi": [
       {
@@ -72,6 +72,15 @@
       {
         "id": "poulet-creme",
         "portions": 3,
+        "accomps": []
+      }
+    ],
+    "5-Soir": [
+      {
+        "id": "poulet-creme",
+        "portions": 3,
+        "restes": true,
+        "restesDe": "4-Soir",
         "accomps": []
       }
     ]
