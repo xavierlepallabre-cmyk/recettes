@@ -1,5 +1,5 @@
 {
-  "majLe": 1796556601470,
+  "majLe": 1796556604206,
   "repas": {
     "0-Midi": [
       {
@@ -41,7 +41,7 @@
     "2-Midi": [
       {
         "id": "plat-picard",
-        "portions": 2,
+        "portions": 1,
         "accomps": []
       }
     ]
