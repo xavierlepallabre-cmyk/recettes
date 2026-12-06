@@ -1,6 +1,14 @@
 {
-  "majLe": 1796555838986,
-  "repas": {},
+  "majLe": 1796556527367,
+  "repas": {
+    "0-Midi": [
+      {
+        "id": "couscous",
+        "portions": 3,
+        "accomps": []
+      }
+    ]
+  },
   "debut": "samedi",
   "achats": [],
   "ajouts": [],
