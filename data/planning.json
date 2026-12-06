@@ -1,16 +1,9 @@
 {
-  "majLe": 1796556573557,
+  "majLe": 1796556581694,
   "repas": {
     "0-Midi": [
       {
         "id": "couscous",
-        "portions": 3,
-        "accomps": []
-      }
-    ],
-    "0-Soir": [
-      {
-        "id": "mont-d-or",
         "portions": 3,
         "accomps": []
       }
