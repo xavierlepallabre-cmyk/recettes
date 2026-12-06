@@ -2072,5 +2072,151 @@
     "etapes": [],
     "notes": "",
     "histoire": ""
+  },
+  {
+    "id": "poisson-eau",
+    "titre": "Poisson",
+    "categorie": "Plat",
+    "portions": 1,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "Poisson / fruits de mer",
+    "type": "Plat rapide",
+    "ingredients": [
+      {
+        "q": 1,
+        "u": "",
+        "nom": "part de poisson surgelé",
+        "detail": "",
+        "rayon": "Surgelés"
+      }
+    ],
+    "etapes": [
+      "Cuire le poisson surgelé dans l'eau."
+    ],
+    "notes": "Servi avec du riz : il est proposé d'office comme accompagnement au menu.",
+    "histoire": "",
+    "accompsDefaut": [
+      "acc-riz"
+    ]
+  },
+  {
+    "id": "mont-d-or",
+    "titre": "Mont d'or",
+    "categorie": "Plat",
+    "portions": 3,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "Porc / charcuterie",
+    "type": "Plat convivial",
+    "ingredients": [
+      {
+        "q": 1,
+        "u": "",
+        "nom": "Mont d'or",
+        "detail": "",
+        "rayon": "Crèmerie – Œufs"
+      },
+      {
+        "q": null,
+        "u": "",
+        "nom": "pommes de terre",
+        "detail": "",
+        "rayon": "Fruits et légumes"
+      },
+      {
+        "q": 1,
+        "u": "",
+        "nom": "saucisse de Morteau",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": 6,
+        "u": "tranche",
+        "nom": "jambon blanc",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": 4,
+        "u": "tranche",
+        "nom": "jambon de Bayonne",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      }
+    ],
+    "etapes": [
+      "Cuire les pommes de terre à l'eau."
+    ],
+    "notes": "",
+    "histoire": ""
+  },
+  {
+    "id": "knacki-lentilles",
+    "titre": "Knacki lentilles",
+    "categorie": "Plat",
+    "portions": 3,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "Porc / charcuterie",
+    "type": "Plat rapide",
+    "ingredients": [
+      {
+        "q": 1,
+        "u": "paquet",
+        "nom": "Knacki",
+        "detail": "(10 saucisses)",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": 1,
+        "u": "boîte",
+        "nom": "lentilles",
+        "detail": "",
+        "rayon": "Épicerie"
+      }
+    ],
+    "etapes": [],
+    "notes": "Pour 2 à 3 personnes.",
+    "histoire": "",
+    "portionsMin": 2
+  },
+  {
+    "id": "poulet-creme",
+    "titre": "Poulet à la crème",
+    "categorie": "Plat",
+    "portions": 6,
+    "tempsPrep": null,
+    "tempsCuisson": null,
+    "photo": "",
+    "photoLivre": "",
+    "viande": "Volaille",
+    "type": "Plat en sauce",
+    "ingredients": [
+      {
+        "q": 1,
+        "u": "kg",
+        "nom": "blanc de poulet",
+        "detail": "",
+        "rayon": "Boucherie – Poissonnerie"
+      },
+      {
+        "q": 1,
+        "u": "pot",
+        "nom": "crème fraîche",
+        "detail": "(gros pot)",
+        "rayon": "Crèmerie – Œufs"
+      }
+    ],
+    "etapes": [],
+    "notes": "",
+    "histoire": ""
   }
 ]

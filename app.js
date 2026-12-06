@@ -33,7 +33,7 @@ const EMOJI = { 'Entrée': '🥗', 'Plat': '🍲', 'Dessert': '🍰', 'Soupe': '
 /* Classement des recettes (aide à trouver, et chapitres du futur livre) */
 const VIANDES = ['Bœuf', 'Porc / charcuterie', 'Volaille', 'Agneau / mouton', 'Poisson / fruits de mer', 'Viandes mélangées', 'Sans viande'];
 const TYPES = {
-  'Plat': ['Plat en sauce', 'Plat mijoté', 'Plat au four', 'Quiche / tarte salée', 'Riz / semoule / pâtes', 'Plat convivial', 'Plat tout prêt'],
+  'Plat': ['Plat en sauce', 'Plat mijoté', 'Plat au four', 'Quiche / tarte salée', 'Riz / semoule / pâtes', 'Plat convivial', 'Plat rapide', 'Plat tout prêt'],
   'Dessert': ['Crème individuelle', 'Mousse', 'Gâteau', 'Tarte', 'Dessert aux fruits', 'Crêpes / gaufres'],
   'Entrée': ['Salade', 'Tarte / feuilleté', 'Entrée chaude', 'Entrée froide'],
   'Soupe': ['Soupe de légumes', 'Velouté', 'Soupe complète']
@@ -310,7 +310,8 @@ function ajouterPlat(cle, r, portions) {
   const pour = portions || plats[0]?.portions || convives(cle);   // même nombre de convives que les autres plats
   etat.planning.repas[cle] = rangerPlats([...plats, { id: r.id, portions: pour, accomps: accompsDefaut(r) }]);
   // recette prévue pour plus de monde que la tablée : on proposera de placer les restes
-  const reste = (r.portions || 0) - pour;
+  // recette « pour 2 à 3 » (portionsMin) : même quantité dans cette fourchette, pas de restes à placer
+  const reste = r.portionsMin && pour >= r.portionsMin ? 0 : (r.portions || 0) - pour;
   etat.restesEnAttente = reste > 0 ? { id: r.id, de: cle, reste } : null;
   return true;
 }
@@ -340,7 +341,8 @@ const PREVU = 'prevu';
 const accompagnements = () => etat.recettes.filter(r => r.categorie === 'Accompagnement').sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
 const aUnPrevu = r => (r?.ingredients || []).some(i => i.accomp);
 const nomPrevu = r => (r.ingredients || []).filter(i => i.accomp).map(i => i.nom.charAt(0).toUpperCase() + i.nom.slice(1)).join(', ');
-const accompsDefaut = r => aUnPrevu(r) ? [PREVU] : [];
+// accompagnement proposé d'office : celui prévu dans la recette, ou celui indiqué par la recette (ex. poisson → riz)
+const accompsDefaut = r => aUnPrevu(r) ? [PREVU] : (r?.accompsDefaut || []).filter(a => recette(a));
 function nomsAccomps(p) {
   const r = recette(p.id);
   return (p.accomps || []).map(a => a === PREVU ? (r ? nomPrevu(r) : '') : recette(a)?.titre).filter(Boolean);
@@ -578,7 +580,8 @@ function calculerCourses() {
     for (const a of accomps) if (a !== PREVU && recette(a)) aCompter.push({ r: recette(a), portions: p.portions, titre: recette(a).titre });
   }
   for (const { r, portions, sans } of aCompter) {
-    const ratio = r.portions ? portions / r.portions : 1;
+    const dansFourchette = r.portionsMin && portions >= r.portionsMin && portions <= r.portions;
+    const ratio = dansFourchette ? 1 : r.portions ? portions / r.portions : 1;
     for (const i of r.ingredients || []) {
       if (i.accomp && sans) continue;   // accompagnement prévu non retenu
       let q = i.q != null ? i.q * ratio : null, u = i.u || '';
