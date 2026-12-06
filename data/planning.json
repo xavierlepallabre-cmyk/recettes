@@ -1,5 +1,5 @@
 {
-  "majLe": 1796556565058,
+  "majLe": 1796556573557,
   "repas": {
     "0-Midi": [
       {
@@ -19,6 +19,15 @@
       {
         "id": "quiche-thon",
         "portions": 3,
+        "accomps": []
+      }
+    ],
+    "2-Soir": [
+      {
+        "id": "quiche-thon",
+        "portions": 3,
+        "restes": true,
+        "restesDe": "1-Midi",
         "accomps": []
       }
     ]
