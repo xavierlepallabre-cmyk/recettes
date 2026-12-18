@@ -1,10 +1,19 @@
 {
-  "majLe": 1797614947667,
+  "majLe": 1797614951240,
   "repas": {
     "1-Midi": [
       {
         "id": "quiche-poireaux",
         "portions": 3,
+        "accomps": []
+      }
+    ],
+    "2-Midi": [
+      {
+        "id": "quiche-poireaux",
+        "portions": 3,
+        "restes": true,
+        "restesDe": "1-Midi",
         "accomps": []
       }
     ]
