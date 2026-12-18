@@ -1,5 +1,5 @@
 {
-  "majLe": 1797615103612,
+  "majLe": 1797615108134,
   "repas": {
     "1-Midi": [
       {
@@ -27,7 +27,7 @@
     "0-Soir": [
       {
         "id": "steak-de-boeuf-ceyd",
-        "portions": 3,
+        "portions": 2,
         "accomps": []
       }
     ]
