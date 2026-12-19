@@ -1,5 +1,5 @@
 {
-  "majLe": 1797615196815,
+  "majLe": 1797661750341,
   "repas": {
     "1-Midi": [
       {
@@ -63,6 +63,15 @@
         "id": "knacki-lentilles",
         "portions": 3,
         "accomps": []
+      }
+    ],
+    "4-Soir": [
+      {
+        "id": "poisson-eau",
+        "portions": 3,
+        "accomps": [
+          "acc-riz"
+        ]
       }
     ]
   },
