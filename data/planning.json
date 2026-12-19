@@ -1,5 +1,5 @@
 {
-  "majLe": 1797661750341,
+  "majLe": 1797662858486,
   "repas": {
     "1-Midi": [
       {
@@ -76,7 +76,9 @@
     ]
   },
   "debut": "samedi",
-  "achats": [],
+  "achats": [
+    "Sopalin"
+  ],
   "ajouts": [],
   "pris": {},
   "qtes": {},
